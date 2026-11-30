@@ -1,0 +1,36 @@
+# Python & PyInstaller build artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+build/
+dist/
+*.exe
+
+# Built Android APK binaries (rebuild via flutter build apk --release)
+*.apk
+*.aab
+
+# Runtime SQLite databases & isolated institute DB data
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+institutes_db/
+src/institutes_db/
+backup_manifest.json
+
+# Flutter & Android build / local IDE caches
+crosop_detective_mobile/build/
+crosop_detective_mobile/.dart_tool/
+crosop_detective_mobile/.flutter-plugins
+crosop_detective_mobile/.flutter-plugins-dependencies
+crosop_detective_mobile/android/.gradle/
+crosop_detective_mobile/android/local.properties
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

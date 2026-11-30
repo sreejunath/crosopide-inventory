@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Crosop Detective - Store Surveillance</title>
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#9A3412">
+    <link rel="stylesheet" href="/mobile/style.css">
+</head>
+<body class="font-large">
+
+    <!-- Crosopide Technologies Animated Splash Screen -->
+    <div id="splash-screen">
+        <div class="splash-card">
+            <div class="splash-orbit-wrapper">
+                <div class="splash-pulse-glow"></div>
+                <img src="/assets/crosopide_logo.jpg" alt="Crosopide Technologies" class="splash-logo-img">
+            </div>
+            <h1 class="splash-title">CROSOP DETECTIVE</h1>
+            <div class="splash-badge">CHAIRMAN EXECUTIVE SURVEILLANCE</div>
+            <p class="splash-sub">BY CROSOPIDE TECHNOLOGIES • INNOVATING BEYOND LIMITS</p>
+            <div class="splash-loader-box">
+                <div class="splash-bar">
+                    <div class="splash-bar-fill" id="splash-bar-fill"></div>
+                </div>
+                <div class="splash-status" id="splash-status-text">Connecting to Institute Surveillance Engine...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chairman Secured Login Screen (Required on Every Web Visit / Refresh) -->
+    <div id="chairman-auth-screen" style="display: none; position: fixed; inset: 0; z-index: 9000; background: linear-gradient(135deg, #FFFFFF 0%, #FFF7ED 100%); align-items: center; justify-content: center; padding: 20px;">
+        <div style="background: #FFFFFF; border: 1.5px solid #FED7AA; border-radius: 16px; width: 100%; max-width: 420px; padding: 28px 24px; box-shadow: 0 12px 32px rgba(234, 88, 12, 0.14); text-align: center;">
+            <img src="/assets/crosopide_logo.jpg" alt="Crosopide Technologies" style="max-width: 240px; height: auto; margin-bottom: 10px; border-radius: 8px;">
+            <h2 style="font-size: 1.25rem; font-weight: 900; color: #0F172A; margin: 4px 0;">Crosop Detective • Chairman Login</h2>
+            <div style="display: inline-block; background: #FFF7ED; border: 1px solid #FDBA74; color: #C2410C; font-size: 11px; font-weight: 800; padding: 3px 10px; border-radius: 999px; margin-bottom: 14px;">
+                🔒 SECURED WEB SESSION • LOGIN REQUIRED EACH VISIT
+            </div>
+            <p id="chairman-login-error" style="display: none; background: #FEE2E2; border: 1px solid #FECACA; color: #991B1B; font-size: 12px; font-weight: 700; padding: 8px 10px; border-radius: 8px; margin-bottom: 12px; text-align: left;"></p>
+            <form onsubmit="handleChairmanLogin(event)" autocomplete="off" style="text-align: left;">
+                <div style="margin-bottom: 12px;">
+                    <label style="display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 4px;">Chairman / Admin Username</label>
+                    <input type="text" id="chairman-login-user" required autocomplete="off" placeholder="Enter Chairman or Admin username"
+                        style="width: 100%; height: 42px; padding: 8px 12px; border: 1.5px solid #CBD5E1; border-radius: 8px; font-size: 14px; outline: none;">
+                </div>
+                <div style="margin-bottom: 16px;">
+                    <label style="display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 4px;">Password</label>
+                    <input type="password" id="chairman-login-pass" required autocomplete="new-password" placeholder="Enter password"
+                        style="width: 100%; height: 42px; padding: 8px 12px; border: 1.5px solid #CBD5E1; border-radius: 8px; font-size: 14px; outline: none;">
+                </div>
+                <button type="submit" id="chairman-login-btn"
+                    style="width: 100%; height: 44px; background: #EA580C; color: #FFFFFF; border: none; border-radius: 8px; font-size: 14px; font-weight: 800; cursor: pointer;">
+                    Sign In to Chairman Portal ➔
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div id="chairman-app-shell" style="display: none;">
+    <!-- Top Sticky Header -->
+    <header class="app-header">
+        <div class="header-inner">
+            <div style="display: flex; align-items: center; justify-content: space-between; width: 100%; gap: 8px;">
+                <div style="display: flex; align-items: center;">
+                    <img src="/mobile/crosopide_logo.png" alt="Crosopide" style="height: 36px; background: #ffffff; padding: 2px 6px; border-radius: 6px; margin-right: 10px;">
+                    <div class="header-brand">
+                        <h1>Crosop Detective</h1>
+                        <p id="college-name-display">Chairman Executive Surveillance</p>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <span class="live-indicator">
+                        <span class="live-dot"></span>
+                        <span id="time-sync-status">Live</span>
+                    </span>
+                    <a id="top-call-btn" href="tel:" class="call-keeper-btn" title="Call Store Keeper" style="display: none;">
+                        📞 Call Keeper
+                    </a>
+                    <button type="button" onclick="handleChairmanLogout()" title="Sign Out"
+                        style="background: rgba(255,255,255,0.18); color: #FFFFFF; border: 1px solid rgba(255,255,255,0.35); border-radius: 8px; padding: 7px 10px; font-size: 12px; font-weight: 800; cursor: pointer;">
+                        🔒 Sign Out
+                    </button>
+                </div>
+            </div>
+
+            <!-- Multi-Institute Switcher (Top Bar for Individual or Consolidated Total) -->
+            <div style="background: #FFFFFF; padding: 7px 12px; border-radius: 8px; margin-top: 10px; display: flex; align-items: center; gap: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.15);">
+                <span style="font-size: 14px;">🏛️</span>
+                <select id="mob-institute-select" onchange="handleMobileInstituteChange(this.value)" style="background: transparent; border: none; color: #9A3412; font-weight: 800; font-size: 13px; outline: none; width: 100%; cursor: pointer;">
+                    <option value="all" style="color: #0F172A;">🌐 All Institutes (Total Consolidated)</option>
+                </select>
+            </div>
+
+            <!-- Chairman Web App Top Navigation Bar -->
+            <div class="chairman-top-nav">
+                <button type="button" class="nav-pill active" data-tab="dashboard" onclick="switchTab('dashboard')">📊 Overview</button>
+                <button type="button" class="nav-pill" data-tab="staffhistory" onclick="switchTab('staffhistory')">🏛️ Staff History</button>
+                <button type="button" class="nav-pill" data-tab="cashupi" onclick="switchTab('cashupi')">💵 Cash vs UPI</button>
+                <button type="button" class="nav-pill" data-tab="transactions" onclick="switchTab('transactions')">🧾 Transactions</button>
+                <button type="button" class="nav-pill" data-tab="paper" onclick="switchTab('paper')">📄 Paper Audit</button>
+                <button type="button" class="nav-pill" data-tab="stock" onclick="switchTab('stock')">📦 Stock</button>
+                <button type="button" class="nav-pill" data-tab="requests" onclick="switchTab('requests')">📝 Requests</button>
+                <button type="button" class="nav-pill" data-tab="settings" onclick="switchTab('settings')">⚙️ Settings</button>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+
+        <!-- ================= TAB: DASHBOARD ================= -->
+        <div id="tab-dashboard" class="tab-pane active">
+
+            <!-- Assigned Store Keeper Card (Visible ONLY when an individual institute is selected) -->
+            <div id="mob-keeper-call-card" class="elder-call-card" style="display: none;">
+                <div class="elder-call-text">
+                    <h3>Assigned Store Keeper</h3>
+                    <p id="store-keeper-display-name">Store Keeper</p>
+                </div>
+                <a id="big-call-btn" href="tel:" class="big-call-btn">
+                    📞 Call Store Keeper
+                </a>
+            </div>
+
+            <!-- Alerts Container -->
+            <div id="dash-alerts"></div>
+
+            <!-- Executive KPI Summary Grid -->
+            <div class="kpi-grid">
+                <div class="kpi-card">
+                    <div class="kpi-title">Today's Revenue</div>
+                    <div id="dash-revenue" class="kpi-value">₹0</div>
+                    <div class="kpi-sub">Total Paid Sales</div>
+                </div>
+                <div class="kpi-card" style="border-left: 3.5px solid #10B981; background: #F0FDF4;">
+                    <div class="kpi-title" style="color: #065F46; font-weight: 800;">📈 Net Profit Today</div>
+                    <div id="dash-profit" class="kpi-value" style="color: #059669;">₹0.00</div>
+                    <div id="dash-cost" class="kpi-sub" style="color: #047857;">COGS & Paper: ₹0.00</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-title">Transactions</div>
+                    <div id="dash-trans" class="kpi-value">0</div>
+                    <div class="kpi-sub">Counters Activity</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-title">Staff Free Supplies</div>
+                    <div id="dash-staff-val" class="kpi-value" style="color:#EA580C;">₹0</div>
+                    <div id="dash-staff-count" class="kpi-sub">0 Requisitions Today</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-title">Paper Consumed</div>
+                    <div id="dash-paper" class="kpi-value">0 Sheets</div>
+                    <div id="dash-paper-sub" class="kpi-sub">Paid: 0 | Official: 0</div>
+                </div>
+            </div>
+
+            <!-- Autonomous Loss & Discrepancy IQ Audit Card (Mobile) -->
+            <div class="card" style="margin-top: 14px; background: #FAFAFA; border: 1.5px solid #E2E8F0;">
+                <div class="card-header" style="flex-wrap: wrap; gap: 6px;">
+                    <div>
+                        <span class="card-title" style="display:flex; align-items:center; gap:6px;">
+                            <span>🧠</span> Loss & Discrepancy IQ Audit
+                        </span>
+                        <div style="font-size:11px; color:#64748B; font-weight:600;">Autonomous institutional leakage & margin surveillance</div>
+                    </div>
+                    <span id="mob-loss-status-badge" style="font-size:10px; background:#D1FAE5; color:#065F46; padding:3px 8px; border-radius:999px; font-weight:800;">HEALTHY</span>
+                </div>
+
+                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px;">
+                    <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 8px; padding: 8px 10px;">
+                        <div style="font-size: 10px; font-weight: 700; color: #64748B;">Paper Discrepancy</div>
+                        <div id="mob-loss-paper" style="font-size: 15px; font-weight: 900; color: #0F172A;">0 Sheets</div>
+                        <div id="mob-loss-paper-rupees" style="font-size: 10px; color: #EF4444; font-weight: 700;">₹0.00 Leakage</div>
+                    </div>
+                    <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 8px; padding: 8px 10px;">
+                        <div style="font-size: 10px; font-weight: 700; color: #64748B;">Staff Free Supplies</div>
+                        <div id="mob-loss-free-val" style="font-size: 15px; font-weight: 900; color: #4F46E5;">₹0.00</div>
+                        <div id="mob-loss-free-count" style="font-size: 10px; color: #EA580C; font-weight: 700;">0 Requisitions</div>
+                    </div>
+                </div>
+
+                <div id="mob-loss-recommendations" style="margin-top: 10px; display: flex; flex-direction: column; gap: 6px;">
+                    <!-- recommendations -->
+                </div>
+            </div>
+
+            <!-- Institute-Wise Sales & Profit Breakdown (Shown when All Institutes Total is selected) -->
+            <div id="mob-inst-breakdown-card" class="card" style="display: none; margin-top: 14px; border: 1.5px solid #93C5FD; background: #F8FAFC;">
+                <div class="card-header" style="flex-wrap: wrap; gap: 6px;">
+                    <div>
+                        <span class="card-title" style="color: #9A3412;">🏢 Institute-Wise Sales & Profit</span>
+                        <div style="font-size: 11px; color: #64748B; font-weight: 600;">Tap any institute to view its individual store</div>
+                    </div>
+                    <span style="font-size: 10px; background: #FFEDD5; color: #C2410C; padding: 3px 8px; border-radius: 999px; font-weight: 800;">TOTAL + BREAKDOWN</span>
+                </div>
+                <div id="mob-inst-breakdown-list" style="margin-top: 8px; display: flex; flex-direction: column; gap: 8px;"></div>
+            </div>
+
+            <!-- Custom Range Profit & Margin Analytics Card (Mobile) -->
+            <div class="card" style="margin-top: 14px; background: #F0FDF4; border: 1.5px solid #BBF7D0;">
+                <div class="card-header" style="flex-wrap: wrap; gap: 6px;">
+                    <div>
+                        <span class="card-title" style="display:flex; align-items:center; gap:6px; color:#065F46;">
+                            <span>💹</span> Period Sales & Net Profit
+                        </span>
+                        <div style="font-size:11px; color:#047857; font-weight:600;">Sales & profit after COGS and paper costs</div>
+                    </div>
+                    <span id="mob-profit-margin-badge" style="font-size:10px; background:#DCFCE7; color:#15803D; padding:3px 8px; border-radius:999px; font-weight:800;">Margin: 0%</span>
+                </div>
+
+                <div style="display:flex; gap:4px; flex-wrap:wrap; margin-top:8px;">
+                    <button type="button" class="btn-refresh" id="mob-prof-chip-today" onclick="setMobileProfitPreset('today')" style="padding:3px 8px; font-size:10px;">Today</button>
+                    <button type="button" class="btn-refresh" id="mob-prof-chip-7days" onclick="setMobileProfitPreset('7days')" style="padding:3px 8px; font-size:10px;">7 Days</button>
+                    <button type="button" class="btn-refresh" id="mob-prof-chip-month" onclick="setMobileProfitPreset('month')" style="padding:3px 8px; font-size:10px; background:#065F46; color:white;">Month</button>
+                    <button type="button" class="btn-refresh" id="mob-prof-chip-all" onclick="setMobileProfitPreset('all')" style="padding:3px 8px; font-size:10px;">All Time</button>
+                </div>
+
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px;">
+                    <div style="background: #FFFFFF; border: 1px solid #A7F3D0; border-radius: 8px; padding: 8px 10px;">
+                        <div style="font-size: 10px; font-weight: 700; color: #9A3412;">Period Sales</div>
+                        <div id="mob-profit-rev" style="font-size: 15px; font-weight: 900; color: #9A3412;">₹0.00</div>
+                    </div>
+                    <div style="background: #FFFFFF; border: 1px solid #A7F3D0; border-radius: 8px; padding: 8px 10px;">
+                        <div style="font-size: 10px; font-weight: 700; color: #047857;">Net Profit</div>
+                        <div id="mob-profit-net" style="font-size: 15px; font-weight: 900; color: #059669;">₹0.00</div>
+                    </div>
+                    <div style="background: #FFFFFF; border: 1px solid #A7F3D0; border-radius: 8px; padding: 8px 10px;">
+                        <div style="font-size: 10px; font-weight: 700; color: #991B1B;">COGS & Paper</div>
+                        <div id="mob-profit-cogs" style="font-size: 15px; font-weight: 900; color: #B91C1C;">₹0.00</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Staff Institutional Usage & Beneficiary Tracker (Custom Dates) -->
+            <div class="card" style="margin-top: 14px;">
+                <div class="card-header" style="flex-wrap: wrap; gap: 6px;">
+                    <div>
+                        <span class="card-title" style="display:flex; align-items:center; gap:6px;">
+                            <span>🏛️</span> Staff Institutional Store Usage
+                        </span>
+                        <div style="font-size:11px; color:#64748B; font-weight:600;">Track staff store items & photocopies taken without payment</div>
+                    </div>
+                    <button class="btn-refresh" onclick="loadMobileStaffUsage()">🔄 Refresh</button>
+                </div>
+
+                <!-- Search, Sort & Custom Date Range -->
+                <div style="background:#FAF9F7; border:1px solid #E2E8F0; border-radius:8px; padding:10px; margin-top:8px;">
+                    <input type="text" id="mob-staff-search" placeholder="🔍 Search Staff ID, Name, Phone, Dept, or Item..." style="width:100%; padding:7px 10px; font-size:12px; border:1px solid #CBD5E1; border-radius:6px; margin-bottom:8px;" oninput="debounceMobileStaffSearch()">
+
+                    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px; margin-bottom:8px;">
+                        <select id="mob-staff-sort" style="padding:5px 8px; font-size:11px; font-weight:700; border:1px solid #CBD5E1; border-radius:6px; background:#FFFFFF; color:#0F172A;" onchange="loadMobileStaffUsage()">
+                            <option value="value_desc">Sort: Highest Value</option>
+                            <option value="name_asc">Sort: Name (A-Z)</option>
+                            <option value="id_asc">Sort: Staff ID (A-Z)</option>
+                            <option value="dept_asc">Sort: Department (A-Z)</option>
+                            <option value="copies_desc">Sort: Most Copies</option>
+                            <option value="visits_desc">Sort: Most Visits</option>
+                            <option value="recent_desc">Sort: Latest Activity</option>
+                        </select>
+                        <select id="mob-staff-dept" style="padding:5px 8px; font-size:11px; font-weight:700; border:1px solid #CBD5E1; border-radius:6px; background:#FFFFFF; color:#0F172A;" onchange="loadMobileStaffUsage()">
+                            <option value="">All Departments</option>
+                        </select>
+                    </div>
+                    
+                    <div style="display:flex; gap:6px; align-items:center; margin-bottom:8px;">
+                        <label style="font-size:11px; font-weight:700;">From:</label>
+                        <input type="date" id="mob-staff-start" style="flex:1; padding:4px 6px; font-size:11px; border:1px solid #CBD5E1; border-radius:4px;" onchange="loadMobileStaffUsage()">
+                        <label style="font-size:11px; font-weight:700;">To:</label>
+                        <input type="date" id="mob-staff-end" style="flex:1; padding:4px 6px; font-size:11px; border:1px solid #CBD5E1; border-radius:4px;" onchange="loadMobileStaffUsage()">
+                    </div>
+
+                    <div style="display:flex; gap:4px; flex-wrap:wrap;">
+                        <button type="button" class="btn-refresh" id="mob-chip-today" onclick="setMobileStaffPreset('today')" style="padding:3px 8px; font-size:10px;">Today</button>
+                        <button type="button" class="btn-refresh" id="mob-chip-7days" onclick="setMobileStaffPreset('7days')" style="padding:3px 8px; font-size:10px;">7 Days</button>
+                        <button type="button" class="btn-refresh" id="mob-chip-month" onclick="setMobileStaffPreset('month')" style="padding:3px 8px; font-size:10px; background:#9A3412; color:white;">Month</button>
+                        <button type="button" class="btn-refresh" id="mob-chip-all" onclick="setMobileStaffPreset('all')" style="padding:3px 8px; font-size:10px;">All</button>
+                    </div>
+                </div>
+
+                <!-- Staff Summary Badges -->
+                <div style="display:grid; grid-template-columns: repeat(2, 1fr); gap:8px; margin-top:10px;">
+                    <div style="background:#FFF7ED; border:1px solid #FED7AA; border-radius:8px; padding:8px 10px;">
+                        <div style="font-size:10px; font-weight:700; color:#C2410C;">Beneficiaries</div>
+                        <div id="mob-staff-sum-count" style="font-size:16px; font-weight:900; color:#C2410C;">0 Staff</div>
+                    </div>
+                    <div style="background:#F0FDF4; border:1px solid #BBF7D0; border-radius:8px; padding:8px 10px;">
+                        <div style="font-size:10px; font-weight:700; color:#15803D;">Supplies Value</div>
+                        <div id="mob-staff-sum-val" style="font-size:16px; font-weight:900; color:#16A34A;">₹0.00</div>
+                    </div>
+                    <div style="background:#FAF5FF; border:1px solid #E9D5FF; border-radius:8px; padding:8px 10px;">
+                        <div style="font-size:10px; font-weight:700; color:#7E22CE;">Items Issued</div>
+                        <div id="mob-staff-sum-items" style="font-size:16px; font-weight:900; color:#9333EA;">0 Units</div>
+                    </div>
+                    <div style="background:#FFFBEB; border:1px solid #FDE68A; border-radius:8px; padding:8px 10px;">
+                        <div style="font-size:10px; font-weight:700; color:#B45309;">Paper Copies</div>
+                        <div id="mob-staff-sum-copies" style="font-size:16px; font-weight:900; color:#D97706;">0 Sheets</div>
+                    </div>
+                </div>
+
+                <!-- Staff List with expandable items -->
+                <div id="mob-staff-tracker-list" style="margin-top:10px;">
+                    <div style="text-align:center; padding:12px; color:#94A3B8;">Loading staff tracking...</div>
+                </div>
+            </div>
+
+            <!-- Live Recent Transactions Section with Filters -->
+            <div class="card" style="margin-top: 14px;">
+                <div class="card-header" style="flex-wrap: wrap; gap: 6px;">
+                    <span class="card-title">📋 Live Unified Counter Feed</span>
+                    <button class="btn-refresh" onclick="loadDashboard()">🔄 Refresh</button>
+                </div>
+                <div style="display:flex; gap:4px; margin-top:8px; flex-wrap:wrap;">
+                    <button type="button" class="btn-refresh" id="mob-feed-all" onclick="filterMobileFeed('ALL')" style="padding:3px 8px; font-size:10px; background:#9A3412; color:white;">All</button>
+                    <button type="button" class="btn-refresh" id="mob-feed-paid" onclick="filterMobileFeed('PAID')" style="padding:3px 8px; font-size:10px;">🛒 Sales</button>
+                    <button type="button" class="btn-refresh" id="mob-feed-staff" onclick="filterMobileFeed('STAFF')" style="padding:3px 8px; font-size:10px;">🏛️ Staff Free</button>
+                    <button type="button" class="btn-refresh" id="mob-feed-copy" onclick="filterMobileFeed('COPY')" style="padding:3px 8px; font-size:10px;">📄 Copies</button>
+                </div>
+                <div id="dash-recent-mobile-list" style="margin-top: 8px;">
+                    <div style="text-align:center; padding:12px; color:#94A3B8;">Loading recent transactions...</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= TAB: TRANSACTIONS ================= -->
+        <div id="tab-transactions" class="tab-pane">
+            <div class="card-header" style="margin-bottom:8px; flex-wrap:wrap; gap:6px;">
+                <span class="card-title">Live Transactions Feed</span>
+                <div style="display:flex; gap:5px; align-items:center; flex-wrap:wrap;">
+                    <button class="btn-refresh" onclick="exportChairmanTransactions('excel')" style="background:#059669; color:white; border:none;">📥 Excel</button>
+                    <button class="btn-refresh" onclick="exportChairmanTransactions('pdf')" style="background:#C2410C; color:white; border:none;">📄 PDF</button>
+                    <button class="btn-refresh" onclick="loadTransactions()">🔄 Refresh</button>
+                </div>
+            </div>
+
+            <div class="filter-bar" style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap; background: #F1F5F9; padding: 8px; border-radius: 8px; margin-bottom: 8px;">
+                <label style="font-size: 11px; font-weight: 700;">From:</label>
+                <input type="date" id="trans-start-date" style="font-size: 12px; padding: 4px 6px; border: 1px solid #CBD5E1; border-radius: 4px;">
+                <label style="font-size: 11px; font-weight: 700;">To:</label>
+                <input type="date" id="trans-end-date" style="font-size: 12px; padding: 4px 6px; border: 1px solid #CBD5E1; border-radius: 4px;">
+                <button class="btn-refresh" onclick="loadTransactions()" style="padding: 4px 10px; font-size: 11px;">Filter ➔</button>
+            </div>
+
+            <div class="card" style="padding: 6px;">
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Time / Receipt</th>
+                                <th>Details</th>
+                                <th>Amount</th>
+                                <th>Payment</th>
+                                <th>Staff</th>
+                            </tr>
+                        </thead>
+                        <tbody id="trans-table-body">
+                            <tr><td colspan="5" style="text-align:center; padding:15px;">Loading transactions...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= TAB: PAPER AUDIT ================= -->
+        <div id="tab-paper" class="tab-pane">
+            <div class="card-header" style="margin-bottom:8px; flex-wrap:wrap; gap:6px;">
+                <span class="card-title">Paper & Copy Loss Audit</span>
+                <div style="display:flex; gap:5px; align-items:center; flex-wrap:wrap;">
+                    <button class="btn-refresh" onclick="exportChairmanPaperAudit('excel')" style="background:#059669; color:white; border:none;">📥 Excel</button>
+                    <button class="btn-refresh" onclick="exportChairmanPaperAudit('pdf')" style="background:#C2410C; color:white; border:none;">📄 PDF</button>
+                    <button class="btn-refresh" onclick="loadPaperAudit()">🔄 Refresh</button>
+                </div>
+            </div>
+
+            <div class="filter-bar">
+                <label for="paper-date-filter">Select Date:</label>
+                <input type="date" id="paper-date-filter">
+            </div>
+
+            <!-- Paper Summary -->
+            <div class="kpi-grid">
+                <div class="kpi-card">
+                    <div class="kpi-title">Paid Copies (Student/Staff)</div>
+                    <div id="audit-paid-copies" class="kpi-value" style="font-size:1.25rem; color:#15803d;">0</div>
+                    <div class="kpi-sub">Billed at store rate</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-title">Official Staff (Free)</div>
+                    <div id="audit-official-copies" class="kpi-value" style="font-size:1.25rem; color:#ea580c;">0</div>
+                    <div class="kpi-sub">College internal use</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-title">Total Sheets Used</div>
+                    <div id="audit-total-sheets" class="kpi-value" style="font-size:1.25rem;">0</div>
+                    <div class="kpi-sub">Sheets deducted from store</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-title">Paper Stock Balance</div>
+                    <div id="paper-stock-rem" class="kpi-value" style="font-size:1.25rem; color:#9A3412;">0 Sheets</div>
+                    <div class="kpi-sub">Remaining in store</div>
+                </div>
+            </div>
+
+            <h3 style="margin: 16px 0 10px 0; color: #9A3412; font-weight: 800;">
+                Official Free Copies Log (Audited by Reason)
+            </h3>
+            <div id="official-copies-list">
+                <p style="padding:15px; text-align:center; color:#64748b;">Loading official copy records...</p>
+            </div>
+        </div>
+
+        <!-- ================= TAB: STOCK & ALERTS ================= -->
+        <div id="tab-stock" class="tab-pane">
+            <div class="card-header" style="margin-bottom:8px; flex-wrap:wrap; gap:6px;">
+                <span class="card-title">Inventory Stock & Alerts</span>
+                <div style="display:flex; gap:5px; align-items:center; flex-wrap:wrap;">
+                    <button class="btn-refresh" onclick="exportChairmanStock('excel')" style="background:#059669; color:white; border:none;">📥 Excel</button>
+                    <button class="btn-refresh" onclick="exportChairmanStock('pdf')" style="background:#C2410C; color:white; border:none;">📄 PDF</button>
+                    <button class="btn-refresh" onclick="loadStock()">🔄 Refresh</button>
+                </div>
+            </div>
+
+            <div class="filter-bar">
+                <label for="stock-filter">Filter:</label>
+                <select id="stock-filter">
+                    <option value="ALL">All Items</option>
+                    <option value="OUT">⚠️ Out of Stock Only</option>
+                    <option value="LOW">⚡ Low Stock Only</option>
+                    <option value="IN">In Stock Only</option>
+                </select>
+            </div>
+
+            <div class="card" style="padding: 6px;">
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Item & Category</th>
+                                <th>Quantity</th>
+                                <th>Price</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="stock-table-body">
+                            <tr><td colspan="4" style="text-align:center; padding:15px;">Loading inventory...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= TAB: REQUESTS ================= -->
+        <div id="tab-requests" class="tab-pane">
+            <div class="card-header" style="margin-bottom:8px;">
+                <span class="card-title">Staff Item Requests</span>
+                <button class="btn-refresh" onclick="loadRequests()">🔄 Refresh</button>
+            </div>
+
+            <p style="font-size:0.9rem; color:#475569; margin-bottom:12px; font-weight:600;">
+                Items requested by college departments and staff for store restocking.
+            </p>
+
+            <div id="requests-list-container">
+                <p style="padding:15px; text-align:center; color:#64748b;">Loading requests...</p>
+            </div>
+        </div>
+
+        <!-- ================= TAB: DEDICATED STAFF PURCHASE HISTORY ================= -->
+        <div id="tab-staffhistory" class="tab-pane">
+            <div class="card">
+                <div class="card-header" style="flex-wrap:wrap; gap:6px;">
+                    <div>
+                        <span class="card-title">🏛️ Detailed Staff Official History</span>
+                        <div style="font-size:11px; color:#64748B; font-weight:600;">All-time &amp; date-range official free items &amp; photocopies per staff</div>
+                    </div>
+                    <div style="display:flex; gap:5px; align-items:center; flex-wrap:wrap;">
+                        <button class="btn-refresh" onclick="exportChairmanStaffHistory('excel')" style="background:#059669; color:white; border:none;">📥 Excel</button>
+                        <button class="btn-refresh" onclick="exportChairmanStaffHistory('pdf')" style="background:#C2410C; color:white; border:none;">📄 PDF</button>
+                        <button class="btn-refresh" onclick="loadMobileDedicatedStaffHistory()">🔄 Refresh</button>
+                    </div>
+                </div>
+
+                <div style="background:#FAF9F7; border:1px solid #E2E8F0; border-radius:8px; padding:10px; margin-top:8px;">
+                    <input type="text" id="mob-sh-search" placeholder="🔍 Search Staff ID, Name, Phone, Dept, or Item..."
+                        style="width:100%; padding:7px 10px; font-size:12px; border:1px solid #CBD5E1; border-radius:6px; margin-bottom:8px;"
+                        oninput="debounceMobileDedicatedStaff()">
+
+                    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px; margin-bottom:8px;">
+                        <select id="mob-sh-sort" style="padding:5px 8px; font-size:11px; font-weight:700; border:1px solid #CBD5E1; border-radius:6px; background:#FFFFFF;" onchange="loadMobileDedicatedStaffHistory()">
+                            <option value="value_desc">Sort: Highest Value</option>
+                            <option value="name_asc">Sort: Name (A-Z)</option>
+                            <option value="id_asc">Sort: Staff ID (A-Z)</option>
+                            <option value="dept_asc">Sort: Department (A-Z)</option>
+                            <option value="copies_desc">Sort: Most Copies</option>
+                            <option value="visits_desc">Sort: Most Visits</option>
+                            <option value="recent_desc">Sort: Latest Activity</option>
+                        </select>
+                        <select id="mob-sh-dept" style="padding:5px 8px; font-size:11px; font-weight:700; border:1px solid #CBD5E1; border-radius:6px; background:#FFFFFF;" onchange="loadMobileDedicatedStaffHistory()">
+                            <option value="">All Departments</option>
+                        </select>
+                    </div>
+
+                    <div style="display:flex; gap:6px; align-items:center; margin-bottom:8px;">
+                        <label style="font-size:11px; font-weight:700;">From:</label>
+                        <input type="date" id="mob-sh-start" style="flex:1; padding:4px 6px; font-size:11px; border:1px solid #CBD5E1; border-radius:4px;" onchange="loadMobileDedicatedStaffHistory()">
+                        <label style="font-size:11px; font-weight:700;">To:</label>
+                        <input type="date" id="mob-sh-end" style="flex:1; padding:4px 6px; font-size:11px; border:1px solid #CBD5E1; border-radius:4px;" onchange="loadMobileDedicatedStaffHistory()">
+                    </div>
+
+                    <div style="display:flex; gap:4px; flex-wrap:wrap;">
+                        <button type="button" class="btn-refresh" id="mob-sh-chip-all" onclick="setMobileDedicatedStaffPreset('all')" style="padding:3px 8px; font-size:10px; background:#9A3412; color:white;">All Time</button>
+                        <button type="button" class="btn-refresh" id="mob-sh-chip-today" onclick="setMobileDedicatedStaffPreset('today')" style="padding:3px 8px; font-size:10px;">Today</button>
+                        <button type="button" class="btn-refresh" id="mob-sh-chip-7days" onclick="setMobileDedicatedStaffPreset('7days')" style="padding:3px 8px; font-size:10px;">7 Days</button>
+                        <button type="button" class="btn-refresh" id="mob-sh-chip-month" onclick="setMobileDedicatedStaffPreset('month')" style="padding:3px 8px; font-size:10px;">This Month</button>
+                    </div>
+                </div>
+
+                <div style="display:grid; grid-template-columns: repeat(2, 1fr); gap:8px; margin-top:10px;">
+                    <div style="background:#FFF7ED; border:1px solid #FED7AA; border-radius:8px; padding:8px 10px;">
+                        <div style="font-size:10px; font-weight:700; color:#C2410C;">Staff Beneficiaries</div>
+                        <div id="mob-sh-sum-staff" style="font-size:15px; font-weight:900; color:#C2410C;">0 Staff</div>
+                    </div>
+                    <div style="background:#F0FDF4; border:1px solid #BBF7D0; border-radius:8px; padding:8px 10px;">
+                        <div style="font-size:10px; font-weight:700; color:#15803D;">Total Items Value</div>
+                        <div id="mob-sh-sum-val" style="font-size:15px; font-weight:900; color:#16A34A;">₹0</div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="mob-sh-list" style="margin-top:12px;">
+                <p style="text-align:center; padding:16px; color:#64748B;">Loading staff history...</p>
+            </div>
+        </div>
+
+        <!-- ================= TAB: DEDICATED CASH VS UPI ================= -->
+        <div id="tab-cashupi" class="tab-pane">
+            <div class="card">
+                <div class="card-header" style="flex-wrap:wrap; gap:6px;">
+                    <div>
+                        <span class="card-title">💵 Cash vs 📱 UPI Breakdown</span>
+                        <div style="font-size:11px; color:#64748B; font-weight:600;">Clear differentiation of Cash drawer vs UPI bank collections</div>
+                    </div>
+                    <div style="display:flex; gap:5px; align-items:center; flex-wrap:wrap;">
+                        <button class="btn-refresh" onclick="exportChairmanCashUpi('excel')" style="background:#059669; color:white; border:none;">📥 Excel</button>
+                        <button class="btn-refresh" onclick="exportChairmanCashUpi('pdf')" style="background:#C2410C; color:white; border:none;">📄 PDF</button>
+                        <button class="btn-refresh" onclick="loadMobileCashUpi()">🔄 Refresh</button>
+                    </div>
+                </div>
+
+                <div style="background:#FAF9F7; border:1px solid #E2E8F0; border-radius:8px; padding:10px; margin-top:8px;">
+                    <div style="display:flex; gap:6px; align-items:center; margin-bottom:8px;">
+                        <label style="font-size:11px; font-weight:700;">From:</label>
+                        <input type="date" id="mob-cu-start" style="flex:1; padding:4px 6px; font-size:11px; border:1px solid #CBD5E1; border-radius:4px;" onchange="loadMobileCashUpi()">
+                        <label style="font-size:11px; font-weight:700;">To:</label>
+                        <input type="date" id="mob-cu-end" style="flex:1; padding:4px 6px; font-size:11px; border:1px solid #CBD5E1; border-radius:4px;" onchange="loadMobileCashUpi()">
+                    </div>
+                    <div style="display:flex; gap:4px; flex-wrap:wrap;">
+                        <button type="button" class="btn-refresh" id="mob-cu-chip-today" onclick="setMobileCashUpiPreset('today')" style="padding:3px 8px; font-size:10px; background:#9A3412; color:white;">Today</button>
+                        <button type="button" class="btn-refresh" id="mob-cu-chip-7days" onclick="setMobileCashUpiPreset('7days')" style="padding:3px 8px; font-size:10px;">7 Days</button>
+                        <button type="button" class="btn-refresh" id="mob-cu-chip-month" onclick="setMobileCashUpiPreset('month')" style="padding:3px 8px; font-size:10px;">This Month</button>
+                        <button type="button" class="btn-refresh" id="mob-cu-chip-all" onclick="setMobileCashUpiPreset('all')" style="padding:3px 8px; font-size:10px;">All Time</button>
+                    </div>
+                </div>
+
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-top:12px;">
+                    <div style="background:#F0FDF4; border:2px solid #86EFAC; border-radius:10px; padding:12px;">
+                        <div style="font-size:11px; font-weight:800; color:#166534;">💵 CASH TOTAL (<span id="mob-cu-cash-pct">0%</span>)</div>
+                        <div id="mob-cu-cash-total" style="font-size:20px; font-weight:900; color:#15803D; margin:2px 0;">₹0</div>
+                        <div id="mob-cu-cash-sub" style="font-size:10.5px; color:#166534; font-weight:700;">0 bills</div>
+                    </div>
+                    <div style="background:#FFF7ED; border:2px solid #FDBA74; border-radius:10px; padding:12px;">
+                        <div style="font-size:11px; font-weight:800; color:#9A3412;">📱 UPI TOTAL (<span id="mob-cu-upi-pct">0%</span>)</div>
+                        <div id="mob-cu-upi-total" style="font-size:20px; font-weight:900; color:#C2410C; margin:2px 0;">₹0</div>
+                        <div id="mob-cu-upi-sub" style="font-size:10.5px; color:#9A3412; font-weight:700;">0 bills</div>
+                    </div>
+                </div>
+
+                <div style="margin-top:10px;">
+                    <div style="height:12px; border-radius:999px; overflow:hidden; background:#E2E8F0; display:flex;">
+                        <div id="mob-cu-bar-cash" style="width:50%; background:#16A34A;"></div>
+                        <div id="mob-cu-bar-upi" style="width:50%; background:#EA580C;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" style="margin-top:12px; border-left:4px solid #16A34A;">
+                <h4 style="color:#166534; font-weight:900; margin-bottom:8px;">💵 Cash Transactions</h4>
+                <div id="mob-cu-cash-list"></div>
+            </div>
+
+            <div class="card" style="margin-top:12px; border-left:4px solid #EA580C;">
+                <h4 style="color:#C2410C; font-weight:900; margin-bottom:8px;">📱 UPI / QR Transactions</h4>
+                <div id="mob-cu-upi-list"></div>
+            </div>
+        </div>
+
+        <!-- ================= TAB: SETTINGS & ACCESSIBILITY ================= -->
+        <div id="tab-settings" class="tab-pane">
+            <div class="card-header">
+                <span class="card-title">Surveillance Settings & Display</span>
+            </div>
+
+            <!-- Elderly Large Font Settings -->
+            <div class="card">
+                <div class="settings-group">
+                    <label>Text / Font Size (Elderly Friendly Mode):</label>
+                    <p style="font-size:0.85rem; color:#64748b; margin-bottom:10px; font-weight:600;">
+                        Choose larger text for comfortable reading without eye strain.
+                    </p>
+                    <div class="font-size-options">
+                        <button class="font-btn" data-size="font-standard">Normal (16px)</button>
+                        <button class="font-btn active" data-size="font-large">Large (20px)</button>
+                        <button class="font-btn" data-size="font-xlarge">Extra Large (24px)</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Store Keeper Phone Details -->
+            <div id="settings-keeper-card" class="card" style="display: none;">
+                <h4 style="color:#9A3412; font-size:1.15rem; font-weight:800; margin-bottom:6px;">Assigned Store Keeper Hotline</h4>
+                <p id="settings-keeper-phone" style="font-size:1rem; font-weight:700; color:#C2410C; margin-bottom:12px;">
+                    Store Keeper
+                </p>
+                <a id="settings-call-btn" href="tel:" class="big-call-btn" style="display:inline-block; text-align:center;">
+                    📞 Direct Call to Store Keeper
+                </a>
+            </div>
+
+            <!-- Update & Download Center -->
+            <div class="card" style="border: 1.5px solid #86EFAC; background: #F0FDF4;">
+                <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px;">
+                    <span style="font-size:1.4rem;">📲</span>
+                    <div>
+                        <h4 style="color:#15803D; font-size:1.1rem; font-weight:800; margin:0;">Update & Download Center</h4>
+                        <span style="font-size:0.75rem; color:#166534; font-weight:700;">Direct APK install & version synchronization</span>
+                    </div>
+                </div>
+
+                <div style="background:#FFFFFF; border:1px solid #BBF7D0; border-radius:8px; padding:10px; margin-bottom:12px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                        <span style="font-size:0.85rem; color:#475569; font-weight:700;">Status:</span>
+                        <span style="background:#16A34A; color:#FFFFFF; font-size:0.75rem; font-weight:900; padding:2px 8px; border-radius:12px;">✓ UP TO DATE</span>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                        <span style="font-size:0.85rem; color:#475569; font-weight:700;">Latest APK Version:</span>
+                        <span id="mob-apk-version-text" style="font-size:0.85rem; font-weight:800; color:#0F172A;">v2.6.0 (Production)</span>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                        <span style="font-size:0.85rem; color:#475569; font-weight:700;">Last Built:</span>
+                        <span id="mob-apk-updated-text" style="font-size:0.85rem; font-weight:700; color:#334155;">Checking...</span>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <span style="font-size:0.85rem; color:#475569; font-weight:700;">Live Feed:</span>
+                        <span style="font-size:0.85rem; font-weight:800; color:#15803D;">● Every 1s (Auto-Sync)</span>
+                    </div>
+                </div>
+
+                <a href="/download/crosop-detective.apk" class="big-call-btn" style="background:#EA580C; color:#FFFFFF; display:block; text-align:center; padding:12px; border-radius:8px; text-decoration:none; font-weight:800; margin-bottom:8px;">
+                    ⬇️ Download Latest APK Update
+                </a>
+            </div>
+
+            <!-- About Crosop Detective -->
+            <div class="card">
+                <h4 style="color:#9A3412; font-size:1.1rem; font-weight:800; margin-bottom:6px;">Signed-in Session</h4>
+                <p id="chairman-session-label" style="font-size:0.9rem; color:#0F172A; font-weight:700; margin-bottom:10px;">Chairman Account</p>
+                <button type="button" onclick="handleChairmanLogout()"
+                    style="background:#FEE2E2; color:#991B1B; border:1px solid #FECACA; border-radius:8px; padding:9px 14px; font-weight:800; font-size:0.85rem; cursor:pointer; width:100%;">
+                    🔒 Sign Out of Chairman Web Session
+                </button>
+            </div>
+
+            <!-- About Crosop Detective -->
+            <div class="card">
+                <h4 style="color:#9A3412; font-size:1.1rem; font-weight:800;">Crosop Detective Mobile</h4>
+                <p style="font-size:0.85rem; color:#64748b; font-weight:600;">
+                    Secured Executive Surveillance<br>
+                    Engineered by <strong>Crosopide Technologies</strong><br>
+                    Secured LAN Bridge for College Store Management
+                </p>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Bottom Navigation Bar for Mobile Accessibility -->
+    <nav class="bottom-nav">
+        <div class="nav-item active" data-tab="dashboard">
+            <div class="nav-icon">📊</div>
+            <div>Overview</div>
+        </div>
+        <div class="nav-item" data-tab="staffhistory">
+            <div class="nav-icon">🏛️</div>
+            <div>Staff Hist</div>
+        </div>
+        <div class="nav-item" data-tab="cashupi">
+            <div class="nav-icon">💵</div>
+            <div>Cash/UPI</div>
+        </div>
+        <div class="nav-item" data-tab="stock">
+            <div class="nav-icon">📦</div>
+            <div>Stock</div>
+        </div>
+        <div class="nav-item" data-tab="settings">
+            <div class="nav-icon">⚙️</div>
+            <div>Settings</div>
+        </div>
+    </nav>
+    </div>
+
+    <script src="/mobile/app.js"></script>
+</body>
+</html>
+

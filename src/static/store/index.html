@@ -1,0 +1,2263 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crosop Inventory • College Store Management System</title>
+    <link rel="stylesheet" href="/store/style.css">
+    <link rel="icon" type="image/png" href="/assets/crosopide_logo.png">
+</head>
+
+<body>
+
+    <!-- ================= 0. ANIMATED SPLASH SCREEN (BY CROSOPIDE TECHNOLOGIES) ================= -->
+    <div id="splash-screen">
+        <div class="splash-card">
+            <div class="splash-orbit-wrapper">
+                <div class="splash-pulse-glow"></div>
+                <img src="/assets/crosopide_logo.jpg" alt="Crosopide Technologies" class="splash-logo-img">
+            </div>
+            <h1 class="splash-title">CROSOP INVENTORY</h1>
+            <div class="splash-badge">COLLEGE STORE MANAGEMENT SAAS</div>
+            <p class="splash-sub">BY CROSOPIDE TECHNOLOGIES • INNOVATING BEYOND LIMITS</p>
+
+            <div class="splash-loader-box">
+                <div class="splash-bar">
+                    <div class="splash-bar-fill" id="splash-bar-fill"></div>
+                </div>
+                <div class="splash-status" id="splash-status-text">Synchronizing with Google Atomic Time Server...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= 1. AUTH / LOGIN VIEW ================= -->
+    <div id="auth-container" style="display: none;">
+        <div class="login-card">
+            <img src="/assets/crosopide_logo.jpg" alt="Crosopide Technologies" class="login-logo">
+            <div class="login-subtitle">College Store Inventory • Anti-Paper Loss • Surveillance Bridge</div>
+            <p class="login-hint">Sign in to your store management counter</p>
+
+            <form id="login-form" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label for="login-username">Store Username</label>
+                    <input type="text" id="login-username" class="form-input" placeholder="Enter username"
+                        autocomplete="username" required>
+                </div>
+                <div class="form-group">
+                    <label for="login-password">Store Password</label>
+                    <input type="password" id="login-password" class="form-input" placeholder="Enter password"
+                        autocomplete="current-password" required>
+                </div>
+                <button type="submit" class="btn-primary" id="btn-login-submit">Sign In to Store System ➔</button>
+                <div style="margin-top: 12px; text-align: center;">
+                    <button type="button" onclick="openForgotModal()"
+                        style="background: transparent; border: none; color: #EA580C; font-size: 12px; font-weight: 700; cursor: pointer; text-decoration: underline;">
+                        Forgot Username or Password?
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================= 2. MAIN APPLICATION WORKSPACE ================= -->
+    <div id="app-layout" style="display: none;">
+
+        <!-- Left Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <div class="brand-row">
+                    <img src="/assets/crosopide_logo.jpg" alt="Crosopide" class="sidebar-logo-img">
+                    <div class="brand-text-box">
+                        <h2>Crosop Store</h2>
+                        <span>ENTERPRISE SAAS</span>
+                    </div>
+                </div>
+                <div class="brand-byline">By Crosopide Technologies</div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-item active" onclick="switchView('dashboard')">
+                    <span class="nav-item-icon">📊</span>
+                    <span>Dashboard</span>
+                </div>
+                <div class="nav-item" onclick="switchView('pos')">
+                    <span class="nav-item-icon">🛒</span>
+                    <span>POS Counter</span>
+                </div>
+                <div class="nav-item" onclick="switchView('paper')">
+                    <span class="nav-item-icon">📄</span>
+                    <span>Paper Loss Audit</span>
+                </div>
+                <div class="nav-item" onclick="switchView('inventory')">
+                    <span class="nav-item-icon">📦</span>
+                    <span>Inventory Catalog</span>
+                </div>
+                <div class="nav-item" onclick="switchView('requests')">
+                    <span class="nav-item-icon">📝</span>
+                    <span>Staff Requests</span>
+                </div>
+                <div class="nav-item" onclick="switchView('ledger')">
+                    <span class="nav-item-icon">📈</span>
+                    <span>Financial Ledger</span>
+                </div>
+                <div class="nav-item" onclick="switchView('cashupi')">
+                    <span class="nav-item-icon">💵</span>
+                    <span>Cash vs UPI</span>
+                </div>
+                <div class="nav-item" onclick="switchView('staffhistory')">
+                    <span class="nav-item-icon">🏛️</span>
+                    <span>Staff History</span>
+                </div>
+                <div class="nav-item" onclick="switchView('ai')">
+                    <span class="nav-item-icon">🤖</span>
+                    <span>Store AI Assistant</span>
+                </div>
+                <div class="nav-item" id="nav-admin" onclick="switchView('admin')">
+                    <span class="nav-item-icon">🛡️</span>
+                    <span>Administration</span>
+                </div>
+            </nav>
+
+            <!-- Bottom User Profile Card -->
+            <div class="sidebar-footer">
+                <div class="user-avatar-circle" id="user-avatar-icon">👑</div>
+                <div class="user-info-text">
+                    <div class="user-name-display" id="user-display-name">Super Administrator</div>
+                    <div class="user-role-badge" id="user-display-role">ADMINISTRATOR</div>
+                </div>
+                <div class="logout-icon-btn" onclick="handleLogout()" title="Sign Out">🚪</div>
+            </div>
+        </aside>
+
+        <!-- Right Main Workspace -->
+        <main class="main-content">
+
+            <!-- Top Header Bar -->
+            <header class="top-header">
+                <div class="header-title-box">
+                    <h1 id="page-title">Executive Dashboard</h1>
+                    <p id="page-subtitle">Real-time operational overview and performance indicators</p>
+                </div>
+                <div class="header-actions-box">
+                    <!-- Staff Locked Institute Badge (shown for Staff: strictly locked to their institute's separate DB) -->
+                    <div id="staff-locked-institute-badge"
+                        style="display: none; align-items: center; gap: 6px; background: #FFF7ED; border: 1.5px solid #93C5FD; padding: 5px 12px; border-radius: 8px; color: #1E3A8A; font-weight: 800; font-size: 12px;">
+                        <span>🏛️</span>
+                        <span id="staff-locked-institute-text">Assigned Institute</span>
+                        <span style="background: #FFEDD5; color: #C2410C; font-size: 10px; padding: 1px 6px; border-radius: 999px;">🔒 Separate DB</span>
+                    </div>
+
+                    <!-- Admin Scope Switcher Dropdown (shown ONLY for Admin to inspect an institute or consolidated total) -->
+                    <div id="admin-scope-dropdown-wrap" class="institute-selector-wrapper"
+                        style="display: none; align-items: center; gap: 6px; background: #FFFFFF; border: 1.5px solid #CBD5E1; padding: 4px 10px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
+                        <span style="font-size: 13px;">🏛️</span>
+                        <span style="font-size: 11px; font-weight: 700; color: #64748B;">Scope:</span>
+                        <select id="global-institute-select" onchange="handleInstituteChange(this.value)"
+                            style="border: none; background: transparent; font-weight: 700; color: #1E293B; font-size: 12px; outline: none; cursor: pointer; max-width: 280px;">
+                            <option value="all">🌐 All Institutes (Consolidated Total)</option>
+                        </select>
+                    </div>
+
+                    <div class="status-pill-success" id="clock-status-pill">
+                        <span>●</span>
+                        <span id="live-time-display">Google Time: Syncing...</span>
+                    </div>
+                    <a id="mobile-bridge-link" href="/detective" target="_blank" class="status-pill-primary">
+                        📡 Bridge: http://192.168.1.56:5050
+                    </a>
+                    <button class="btn-header-secondary" onclick="openReportsHubModal()"
+                        style="background: #FFF7ED; color: #C2410C; border: 1px solid #FDBA74; font-weight: 800;">📥 Reports Hub</button>
+                    <button class="btn-header-secondary" onclick="openQrModal()">📱 Mobile QR</button>
+                    <button class="btn-header-secondary" onclick="refreshCurrentView()">🔄 Refresh</button>
+                </div>
+            </header>
+
+            <!-- Views Viewport -->
+            <div class="views-viewport">
+
+                <!-- ================= VIEW 1: DASHBOARD ================= -->
+                <div id="view-dashboard" class="view-page active">
+                    <div class="kpi-grid-5" style="grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));">
+                        <div class="metric-card">
+                            <div class="metric-title">Today's Revenue</div>
+                            <div class="metric-value" id="dash-revenue">₹0.00</div>
+                            <div class="metric-sub" id="dash-trans-count">0 Sales Transactions</div>
+                        </div>
+                        <div class="metric-card" style="border-left: 3.5px solid #10B981; background: #F0FDF4;">
+                            <div class="metric-title" style="color: #065F46; font-weight: 800;">📈 Today's Net Profit
+                            </div>
+                            <div class="metric-value" id="dash-today-profit" style="color: #059669;">₹0.00</div>
+                            <div class="metric-sub" id="dash-today-cost" style="color: #047857;">COGS & Paper: ₹0.00
+                            </div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-title">Photocopies Sold</div>
+                            <div class="metric-value" id="dash-copies-paid">0 Sheets</div>
+                            <div class="metric-sub" id="dash-copies-rev">₹0.00 Copy Revenue</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-title">Staff Free Copies</div>
+                            <div class="metric-value" id="dash-copies-official">0 Sheets</div>
+                            <div class="metric-sub">Audited Institutional Use</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-title">Staff Free Issues</div>
+                            <div class="metric-value" id="dash-staff-issues-val" style="color: #EA580C;">₹0.00</div>
+                            <div class="metric-sub" id="dash-staff-issues-count">0 Requisitions Today</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-title">Paper Stock Reserve</div>
+                            <div class="metric-value" id="dash-paper-stock">5,000</div>
+                            <div class="metric-sub">Remaining Sheets Stock</div>
+                        </div>
+                    </div>
+
+                    <!-- Admin Consolidated Institute-Wise Sales & Profit Breakdown (Shown when Admin views All Institutes) -->
+                    <div id="dash-institute-breakdown-card" class="saas-card" style="display: none; margin-bottom: 20px; border: 1.5px solid #FED7AA; background: #F8FAFC;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px;">
+                            <div>
+                                <h3 style="font-size: 15px; font-weight: 800; color: #0F172A; margin: 0;">🏢 Institute-Wise Sales & Profit Overview (Today)</h3>
+                                <p style="font-size: 11px; color: #64748B; margin: 2px 0 0 0;">Each institute runs on its own isolated database. Click any institute to inspect it.</p>
+                            </div>
+                            <span style="font-size: 11px; background: #FFEDD5; color: #C2410C; padding: 3px 10px; border-radius: 999px; font-weight: 800;">Consolidated View</span>
+                        </div>
+                        <div class="data-table-wrapper">
+                            <table class="saas-table">
+                                <thead>
+                                    <tr>
+                                        <th>Code</th>
+                                        <th>Institute Name</th>
+                                        <th>Organization</th>
+                                        <th>Today's Sales</th>
+                                        <th>COGS & Paper</th>
+                                        <th>Today's Net Profit</th>
+                                        <th>Margin %</th>
+                                        <th>Transactions</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dash-institute-breakdown-tbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Staff Institutional Usage & Beneficiary Tracker (Custom Date Range) -->
+                    <div class="saas-card" style="margin-bottom: 20px;">
+                        <div
+                            style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 14px;">
+                            <div>
+                                <h3
+                                    style="font-size: 16px; font-weight: 800; color: #0F172A; display: flex; align-items: center; gap: 8px;">
+                                    <span>🏛️ Staff Institutional Store Issues & Beneficiary Tracker</span>
+                                    <span
+                                        style="font-size: 11px; background: #FFF7ED; color: #C2410C; padding: 2px 8px; border-radius: 12px; font-weight: 700;">College
+                                        Free Requisitions</span>
+                                </h3>
+                                <p style="font-size: 12px; color: #64748B;">Audit and track college supplies and
+                                    photocopies issued to faculty and staff without payment across custom dates.</p>
+                            </div>
+                            <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+                                <button type="button" class="btn-header-secondary" onclick="exportStaffUsageExcel()"
+                                    style="padding: 6px 12px; font-size: 12px; background: #059669; color: white; border: none; font-weight: 700; cursor: pointer;">📥
+                                    Export Excel</button>
+                                <button type="button" class="btn-header-secondary" onclick="exportStaffUsagePdf()"
+                                    style="padding: 6px 12px; font-size: 12px; background: #C2410C; color: white; border: none; font-weight: 700; cursor: pointer;">📄
+                                    Export PDF</button>
+                                <button type="button" class="btn-header-secondary" onclick="loadStaffUsageData()"
+                                    style="padding: 6px 12px; font-size: 12px; font-weight: 700; cursor: pointer;">🔄
+                                    Refresh</button>
+                            </div>
+                        </div>
+
+                        <!-- Filter Controls -->
+                        <div
+                            style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 12px; margin-bottom: 14px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                            <div style="flex: 1; min-width: 200px;">
+                                <input type="text" id="staff-tracker-search" class="form-input"
+                                    placeholder="🔍 Search Staff ID, Name, Phone, or Dept..."
+                                    oninput="debounceStaffSearch()">
+                            </div>
+                            <select id="staff-tracker-dept" class="form-input"
+                                style="width: 155px; height: 36px; font-size: 12px;"
+                                onchange="loadStaffUsageData()">
+                                <option value="">All Departments</option>
+                            </select>
+                            <select id="staff-tracker-sort" class="form-input"
+                                style="width: 175px; height: 36px; font-size: 12px;"
+                                onchange="loadStaffUsageData()">
+                                <option value="value_desc">Sort: Highest Value</option>
+                                <option value="name_asc">Sort: Name (A-Z)</option>
+                                <option value="id_asc">Sort: Staff ID (A-Z)</option>
+                                <option value="dept_asc">Sort: Department (A-Z)</option>
+                                <option value="copies_desc">Sort: Most Copies</option>
+                                <option value="visits_desc">Sort: Most Visits</option>
+                                <option value="recent_desc">Sort: Latest Activity</option>
+                            </select>
+                            <div style="display: flex; align-items: center; gap: 6px;">
+                                <label style="font-size: 12px; font-weight: 700; color: #475569;">From:</label>
+                                <input type="date" id="staff-tracker-start" class="form-input"
+                                    style="padding: 4px 8px; font-size: 12px; width: 140px;"
+                                    onchange="loadStaffUsageData()">
+                                <label style="font-size: 12px; font-weight: 700; color: #475569;">To:</label>
+                                <input type="date" id="staff-tracker-end" class="form-input"
+                                    style="padding: 4px 8px; font-size: 12px; width: 140px;"
+                                    onchange="loadStaffUsageData()">
+                            </div>
+                            <div style="display: flex; gap: 4px;">
+                                <button type="button" class="category-pill" id="chip-staff-today"
+                                    onclick="setStaffDateRange('today')">Today</button>
+                                <button type="button" class="category-pill" id="chip-staff-7days"
+                                    onclick="setStaffDateRange('7days')">Last 7 Days</button>
+                                <button type="button" class="category-pill active" id="chip-staff-month"
+                                    onclick="setStaffDateRange('month')">This Month</button>
+                                <button type="button" class="category-pill" id="chip-staff-all"
+                                    onclick="setStaffDateRange('all')">All Time</button>
+                            </div>
+                        </div>
+
+                        <!-- Summary KPIs for filtered range -->
+                        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px;"
+                            id="staff-tracker-summary-bar">
+                            <div
+                                style="background: #FFF7ED; border: 1px solid #FED7AA; border-radius: 8px; padding: 10px 14px;">
+                                <div style="font-size: 11px; font-weight: 700; color: #C2410C;">Staff Beneficiaries
+                                </div>
+                                <div id="staff-summary-count"
+                                    style="font-size: 20px; font-weight: 900; color: #C2410C;">0 Staff</div>
+                            </div>
+                            <div
+                                style="background: #F0FDF4; border: 1px solid #BBF7D0; border-radius: 8px; padding: 10px 14px;">
+                                <div style="font-size: 11px; font-weight: 700; color: #15803D;">Supplies Catalog Value
+                                </div>
+                                <div id="staff-summary-value"
+                                    style="font-size: 20px; font-weight: 900; color: #16A34A;">₹0.00</div>
+                            </div>
+                            <div
+                                style="background: #FAF5FF; border: 1px solid #E9D5FF; border-radius: 8px; padding: 10px 14px;">
+                                <div style="font-size: 11px; font-weight: 700; color: #7E22CE;">Store Items Issued</div>
+                                <div id="staff-summary-items"
+                                    style="font-size: 20px; font-weight: 900; color: #9333EA;">0 Units</div>
+                            </div>
+                            <div
+                                style="background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 8px; padding: 10px 14px;">
+                                <div style="font-size: 11px; font-weight: 700; color: #B45309;">Official Copy Sheets
+                                </div>
+                                <div id="staff-summary-copies"
+                                    style="font-size: 20px; font-weight: 900; color: #D97706;">0 Sheets</div>
+                            </div>
+                        </div>
+
+                        <!-- Staff List Table with item details expander -->
+                        <div class="data-table-wrapper" style="max-height: 420px; overflow-y: auto;">
+                            <table class="saas-table" id="staff-tracker-table">
+                                <thead>
+                                    <tr>
+                                        <th>Staff ID</th>
+                                        <th>Staff Member Name</th>
+                                        <th>Department</th>
+                                        <th>Store Items Issued</th>
+                                        <th>Catalog Value (₹)</th>
+                                        <th>Copy Sheets</th>
+                                        <th>Events</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="staff-tracker-tbody">
+                                    <!-- populated dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 20px;">
+                        <div class="saas-card">
+                            <div
+                                style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px;">
+                                <div>
+                                    <h3 style="font-size: 15px; font-weight: 800; color: #0F172A;">Recent Counter
+                                        Transactions</h3>
+                                    <p style="font-size: 11px; color: #64748B;">Live unified feed: POS store sales, paid
+                                        copies & official staff free issues</p>
+                                </div>
+                                <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap;">
+                                    <button type="button" class="category-pill active" id="dash-feed-btn-all"
+                                        onclick="filterDashboardRecentFeed('ALL')">All</button>
+                                    <button type="button" class="category-pill" id="dash-feed-btn-paid"
+                                        onclick="filterDashboardRecentFeed('PAID')">🛒 Paid Sales</button>
+                                    <button type="button" class="category-pill" id="dash-feed-btn-staff"
+                                        onclick="filterDashboardRecentFeed('STAFF')">🏛️ Staff Issues</button>
+                                    <button type="button" class="category-pill" id="dash-feed-btn-copy"
+                                        onclick="filterDashboardRecentFeed('COPY')">📄 Copies</button>
+                                    <button type="button" onclick="loadDashboardData()"
+                                        style="background: #FFFFFF; border: 1px solid var(--border-color); padding: 4px 10px; border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer;">🔄</button>
+                                </div>
+                            </div>
+                            <div class="data-table-wrapper" style="max-height: 480px; overflow-y: auto;">
+                                <table class="saas-table" id="dash-recent-sales-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Ref / Receipt</th>
+                                            <th>Type</th>
+                                            <th>Items & Beneficiary Details</th>
+                                            <th>Amount</th>
+                                            <th>Payment</th>
+                                            <th>Operator</th>
+                                            <th>Timestamp</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="dash-recent-sales-tbody">
+                                        <!-- populated dynamically -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="saas-card">
+                            <h3 style="font-size: 15px; font-weight: 800; margin-bottom: 12px;">Store Restock Alerts
+                            </h3>
+                            <div id="dash-alerts-list">
+                                <!-- alerts -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ================= VIEW 2: VISUAL POS COUNTER ================= -->
+                <div id="view-pos" class="view-page">
+                    <div class="pos-layout">
+
+                        <!-- Left Catalog & Grid -->
+                        <div class="pos-catalog-panel">
+                            <div class="pos-search-bar">
+                                <input type="text" id="pos-search-input" class="search-input"
+                                    placeholder="🔍 Search catalog by item name or code..."
+                                    oninput="filterPosCatalog()">
+                            </div>
+                            <div class="category-pills-bar" id="pos-cat-bar">
+                                <div class="category-pill active" onclick="setPosCategory('ALL')">All Items</div>
+                                <div class="category-pill" onclick="setPosCategory('Stationery')">Stationery</div>
+                                <div class="category-pill" onclick="setPosCategory('Notebooks')">Notebooks</div>
+                                <div class="category-pill" onclick="setPosCategory('Paper')">Paper</div>
+                                <div class="category-pill" onclick="setPosCategory('Electronics')">Electronics</div>
+                                <div class="category-pill" onclick="setPosCategory('Drawing')">Drawing</div>
+                            </div>
+                            <div class="product-tiles-grid" id="pos-tiles-grid">
+                                <!-- product tiles dynamically rendered -->
+                            </div>
+                        </div>
+
+                        <!-- Right Cart & Payment -->
+                        <div class="saas-card pos-cart-panel">
+                            <div class="cart-header">
+                                <h3>Current Checkout</h3>
+                                <span class="cart-count-pill" id="cart-count-pill">0 Items</span>
+                                <button class="btn-header-secondary" onclick="clearCart()"
+                                    style="padding: 4px 10px; font-size: 11px;">Clear</button>
+                            </div>
+
+                            <!-- Sale Mode Selector: Paid vs Staff Issue -->
+                            <div
+                                style="display: flex; gap: 6px; margin-bottom: 12px; background: #F1F5F9; padding: 4px; border-radius: 8px;">
+                                <button type="button" id="pos-mode-btn-paid" class="category-pill active"
+                                    style="flex: 1; text-align: center; font-size: 11px; padding: 6px;"
+                                    onclick="setPosSaleMode('PAID')">🛒 Paid Customer</button>
+                                <button type="button" id="pos-mode-btn-staff" class="category-pill"
+                                    style="flex: 1; text-align: center; font-size: 11px; padding: 6px;"
+                                    onclick="setPosSaleMode('STAFF')">🏛️ Staff College Issue (Free)</button>
+                            </div>
+
+                            <!-- Staff Requisition Box (Visible only in STAFF mode) -->
+                            <div id="pos-staff-issue-box"
+                                style="display: none; background: #FFF7ED; border: 1.5px solid #FED7AA; border-radius: 8px; padding: 12px; margin-bottom: 12px;">
+                                <div
+                                    style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 6px; flex-wrap: wrap;">
+                                    <span style="font-size: 11px; font-weight: 800; color: #9A3412; text-transform: uppercase;">
+                                        Staff Beneficiary Details (Official Free Use)</span>
+                                    <span id="pos-staff-status-badge"
+                                        style="font-size: 10px; font-weight: 800; color: #C2410C; background: #FFEDD5; padding: 2px 7px; border-radius: 999px;">
+                                        🆕 Auto-creates ID on 1st visit</span>
+                                </div>
+                                <div
+                                    style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px;">
+                                    <div>
+                                        <label style="font-size: 10px; font-weight: 700; color: #C2410C;">Staff ID
+                                            (blank = auto-create)</label>
+                                        <input type="text" id="pos-staff-id" class="form-input"
+                                            placeholder="e.g. EMP-102 or blank"
+                                            style="padding: 4px 8px; font-size: 11px; height: 32px;"
+                                            oninput="onStaffIdInput()">
+                                    </div>
+                                    <div>
+                                        <label style="font-size: 10px; font-weight: 700; color: #C2410C;">Staff Full
+                                            Name *</label>
+                                        <input type="text" id="pos-staff-name" list="staff-autocomplete-list"
+                                            class="form-input" placeholder="e.g. Sreeju, Noushad, Jasna"
+                                            style="padding: 4px 8px; font-size: 11px; height: 32px;"
+                                            oninput="onStaffNameSelected()" onchange="onStaffNameSelected()">
+                                    </div>
+                                </div>
+                                <div
+                                    style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px;">
+                                    <div>
+                                        <label style="font-size: 10px; font-weight: 700; color: #C2410C;">Contact
+                                            Number *</label>
+                                        <input type="text" id="pos-staff-phone" class="form-input"
+                                            placeholder="e.g. 9876543210"
+                                            style="padding: 4px 8px; font-size: 11px; height: 32px;">
+                                    </div>
+                                    <div>
+                                        <label style="font-size: 10px; font-weight: 700; color: #C2410C;">Department
+                                            *</label>
+                                        <input type="text" id="pos-staff-dept" class="form-input"
+                                            placeholder="e.g. Computer Science"
+                                            style="padding: 4px 8px; font-size: 11px; height: 32px;">
+                                    </div>
+                                </div>
+                                <div style="margin-bottom: 8px;">
+                                    <label style="font-size: 10px; font-weight: 700; color: #C2410C;">Official Purpose
+                                        / Reason *</label>
+                                    <input type="text" id="pos-staff-purpose" class="form-input"
+                                        placeholder="e.g. Lab Consumables, Exam Supplies"
+                                        style="padding: 4px 8px; font-size: 11px; height: 32px;">
+                                </div>
+                                <div style="display: flex; gap: 4px; flex-wrap: wrap; align-items: center;">
+                                    <span style="font-size: 10px; font-weight: 700; color: #EA580C;">Quick:</span>
+                                    <button type="button" class="reason-chip"
+                                        onclick="setPosPurpose('Lab Consumables')">Lab</button>
+                                    <button type="button" class="reason-chip"
+                                        onclick="setPosPurpose('Examination Supplies')">Exams</button>
+                                    <button type="button" class="reason-chip"
+                                        onclick="setPosPurpose('Department Office')">Dept Office</button>
+                                    <button type="button" class="reason-chip"
+                                        onclick="setPosPurpose('Official Meeting')">Meeting</button>
+                                </div>
+                            </div>
+
+                            <div class="cart-items-list" id="cart-items-container">
+                                <div class="cart-empty-state">
+                                    <span style="font-size: 28px;">🛒</span>
+                                    <span>Cart is empty. Tap any product on the left to add.</span>
+                                </div>
+                            </div>
+
+                            <!-- Payment Section -->
+                            <div id="pos-payment-methods-wrapper">
+                                <div style="font-size: 12px; font-weight: 700; color: #475569; margin-bottom: 6px;">
+                                    Payment Method:</div>
+                                <div class="payment-methods-box" style="grid-template-columns: 1fr 1fr;">
+                                    <button type="button" class="pay-btn active" id="pay-btn-cash"
+                                        onclick="setPaymentMethod('Cash')">💵 Cash</button>
+                                    <button type="button" class="pay-btn" id="pay-btn-upi"
+                                        onclick="setPaymentMethod('UPI')">📱 UPI / QR</button>
+                                </div>
+                            </div>
+
+                            <!-- Staff Requisition Badge in Staff Mode -->
+                            <div id="pos-staff-payment-notice"
+                                style="display: none; background: #F0FDF4; border: 1.5px solid #86EFAC; border-radius: 8px; padding: 10px 12px; margin-bottom: 12px;">
+                                <div style="font-size: 12px; font-weight: 800; color: #166534;">🏛️ College
+                                    Institutional Requisition</div>
+                                <div style="font-size: 11px; color: #15803D;">Issued free for college operations. Total
+                                    charged to staff: ₹0.00. Tracked in institution ledger.</div>
+                            </div>
+
+                            <div class="total-payable-card">
+                                <span class="total-payable-title" id="pos-total-title">Total Payable:</span>
+                                <span class="total-payable-amount" id="cart-total-amount">₹0.00</span>
+                            </div>
+
+                            <button type="button" class="btn-complete-sale" id="btn-complete-pos-sale"
+                                onclick="checkoutPosCart()">
+                                <span>COMPLETE SALE ➔</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ================= VIEW 3: ANTI-PAPER LOSS AUDIT ================= -->
+                <div id="view-paper" class="view-page">
+                    <div class="saas-card">
+                        <div
+                            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                            <div>
+                                <h2 style="font-size: 17px; font-weight: 800;">Anti-Paper Loss & Photocopy Audit Station
+                                </h2>
+                                <p style="color: #64748B;">Audit and track every single sheet of paper consumed:
+                                    Personal Paid vs Official Staff Free Copies.</p>
+                            </div>
+                            <div style="text-align: right;">
+                                <div style="font-size: 12px; color: #64748B;">Current Rate: <b id="paper-rate-display"
+                                        style="color: #EA580C;">₹1.50</b> / copy</div>
+                                <div style="font-size: 12px; color: #64748B;">Paper Stock: <b id="paper-stock-display"
+                                        style="color: #10B981;">5,000</b> sheets remaining</div>
+                            </div>
+                        </div>
+
+                        <!-- Smart Loss & Leakage IQ Audit Card -->
+                        <div class="saas-card"
+                            style="margin-bottom: 20px; background: #F8FAFC; border: 1.5px solid #E2E8F0; border-radius: 12px; padding: 18px;">
+                            <div
+                                style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 10px;">
+                                <div>
+                                    <h3
+                                        style="font-size: 16px; font-weight: 800; color: #0F172A; display: flex; align-items: center; gap: 8px; margin: 0;">
+                                        <span>🧠</span> Autonomous Loss & Leakage IQ Audit
+                                        <span id="loss-iq-status-badge"
+                                            style="font-size: 11px; background: #D1FAE5; color: #065F46; padding: 3px 10px; border-radius: 999px; font-weight: 800;">HEALTHY
+                                            & SECURE</span>
+                                    </h3>
+                                    <p style="font-size: 12px; color: #64748B; margin: 4px 0 0 0;">Intelligent
+                                        institutional surveillance engine auditing paper stock shrinkage, staff
+                                        requisition concentration, and price margin bleeds.</p>
+                                </div>
+                                <div style="text-align: right;">
+                                    <span style="font-size: 11px; font-weight: 700; color: #64748B;">Loss IQ Risk
+                                        Score:</span>
+                                    <div id="loss-iq-score-display"
+                                        style="font-size: 22px; font-weight: 900; color: #10B981;">0 / 100</div>
+                                </div>
+                            </div>
+
+                            <!-- 4 IQ Metric Cards -->
+                            <div
+                                style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 14px;">
+                                <div
+                                    style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 8px; padding: 12px;">
+                                    <div style="font-size: 11px; font-weight: 700; color: #64748B;">Photocopy Paper
+                                        Discrepancy</div>
+                                    <div id="loss-iq-paper-sheets"
+                                        style="font-size: 18px; font-weight: 900; color: #0F172A;">0 Sheets</div>
+                                    <div id="loss-iq-paper-rupees"
+                                        style="font-size: 11px; color: #EF4444; font-weight: 700;">₹0.00 Est. Rupee
+                                        Leakage</div>
+                                </div>
+                                <div
+                                    style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 8px; padding: 12px;">
+                                    <div style="font-size: 11px; font-weight: 700; color: #64748B;">Free Staff
+                                        Requisitions</div>
+                                    <div id="loss-iq-free-val"
+                                        style="font-size: 18px; font-weight: 900; color: #4F46E5;">₹0.00</div>
+                                    <div id="loss-iq-free-count"
+                                        style="font-size: 11px; color: #EA580C; font-weight: 700;">0 Institutional
+                                        Issues</div>
+                                </div>
+                                <div
+                                    style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 8px; padding: 12px;">
+                                    <div style="font-size: 11px; font-weight: 700; color: #64748B;">Pricing Margin Flaws
+                                    </div>
+                                    <div id="loss-iq-flaws-count"
+                                        style="font-size: 18px; font-weight: 900; color: #0F172A;">0 Items</div>
+                                    <div id="loss-iq-flaws-sub"
+                                        style="font-size: 11px; color: #F59E0B; font-weight: 700;">Negative or Untracked
+                                        Margin</div>
+                                </div>
+                                <div
+                                    style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 8px; padding: 12px;">
+                                    <div style="font-size: 11px; font-weight: 700; color: #64748B;">Official Free Copies
+                                        Cost</div>
+                                    <div id="loss-iq-copy-cost"
+                                        style="font-size: 18px; font-weight: 900; color: #D97706;">₹0.00</div>
+                                    <div id="loss-iq-copy-count"
+                                        style="font-size: 11px; color: #B45309; font-weight: 700;">0 Sheets Logged Free
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Recommendations & Intelligence Alerts -->
+                            <div
+                                style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 8px; padding: 14px;">
+                                <div
+                                    style="font-size: 12px; font-weight: 800; color: #0F172A; margin-bottom: 8px; display: flex; align-items: center; gap: 6px;">
+                                    <span>💡</span> Loss Intelligence Recommendations & Audit Findings:
+                                </div>
+                                <div id="loss-iq-recommendations-list"
+                                    style="display: flex; flex-direction: column; gap: 6px;">
+                                    <!-- recommendations inserted dynamically -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 24px;">
+
+                            <!-- Mode A: Personal Paid -->
+                            <div
+                                style="background: #FFF7ED; border: 1.5px solid #FED7AA; border-radius: 12px; padding: 20px;">
+                                <h3 style="font-size: 14px; font-weight: 800; color: #C2410C; margin-bottom: 6px;">Mode
+                                    A: Personal Paid Copies (Student & Staff)</h3>
+                                <p style="font-size: 12px; color: #F97316; margin-bottom: 14px;">Charges rate per copy
+                                    and records revenue into store balance.</p>
+
+                                <form onsubmit="handlePaperPaidSubmit(event)">
+                                    <div class="form-group">
+                                        <label>Number of Copies / Sheets:</label>
+                                        <input type="number" id="paper-paid-copies" class="form-input" min="1" value="1"
+                                            oninput="updatePaperPaidTotal()" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Payment Method:</label>
+                                        <select id="paper-paid-mode" class="form-input">
+                                            <option value="Cash">💵 Cash</option>
+                                            <option value="UPI">📱 UPI / QR</option>
+                                        </select>
+                                    </div>
+                                    <div
+                                        style="display: flex; justify-content: space-between; align-items: center; margin: 12px 0;">
+                                        <span style="font-weight: 700;">Total Amount:</span>
+                                        <span id="paper-paid-amount"
+                                            style="font-size: 20px; font-weight: 900; color: #EA580C;">₹1.50</span>
+                                    </div>
+                                    <button type="submit" class="btn-primary" style="height: 40px;">Record Paid
+                                        Photocopy ➔</button>
+                                </form>
+                            </div>
+
+                            <!-- Mode B: Official Free -->
+                            <div
+                                style="background: #FEF3C7; border: 1.5px solid #FDE68A; border-radius: 12px; padding: 20px;">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 6px; flex-wrap: wrap;">
+                                    <h3 style="font-size: 14px; font-weight: 800; color: #B45309; margin: 0;">Mode
+                                        B: College Institutional Free Copies (Staff Only)</h3>
+                                    <span id="paper-off-status-badge"
+                                        style="font-size: 10px; font-weight: 800; color: #9A3412; background: #FDE68A; padding: 2px 7px; border-radius: 999px;">
+                                        🆕 Auto-creates ID on 1st visit</span>
+                                </div>
+                                <p style="font-size: 12px; color: #D97706; margin-bottom: 14px;">First-time staff automatically receive a Staff ID &amp; profile with contact number for official tracking.</p>
+
+                                <form onsubmit="handlePaperOfficialSubmit(event)">
+                                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                                        <div class="form-group">
+                                            <label>Staff ID (blank = auto-create):</label>
+                                            <input type="text" id="paper-off-staff-id" class="form-input"
+                                                placeholder="e.g. EMP-102 or blank" autocomplete="off"
+                                                oninput="autoFillPaperStaffById()">
+                                        </div>
+                                        <div class="form-group">
+                                            <label>Staff Full Name *:</label>
+                                            <input type="text" id="paper-off-staff" list="staff-autocomplete-list"
+                                                class="form-input"
+                                                placeholder="e.g. Sreeju, Noushad, Jasna"
+                                                autocomplete="off" oninput="autoFillStaffDept()" onchange="autoFillStaffDept()" required>
+                                            <datalist id="staff-autocomplete-list">
+                                                <!-- dynamically populated -->
+                                            </datalist>
+                                        </div>
+                                    </div>
+                                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                                        <div class="form-group">
+                                            <label>Contact Number *:</label>
+                                            <input type="text" id="paper-off-phone" class="form-input"
+                                                placeholder="e.g. 9876543210">
+                                        </div>
+                                        <div class="form-group">
+                                            <label>Department *:</label>
+                                            <input type="text" id="paper-off-dept" class="form-input"
+                                                placeholder="e.g. Computer Science">
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Number of Copies / Sheets *:</label>
+                                        <input type="number" id="paper-off-copies" class="form-input" min="1" value="10"
+                                            required>
+                                    </div>
+                                    <div class="form-group">
+                                        <div
+                                            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                                            <label style="margin: 0;">Specific Reason / Purpose:</label>
+                                            <div style="display: flex; gap: 4px; flex-wrap: wrap;">
+                                                <button type="button" class="btn-header-secondary"
+                                                    style="height: 22px; padding: 0 6px; font-size: 10px;"
+                                                    onclick="document.getElementById('paper-off-reason').value='Exam Question Papers'">Exam
+                                                    Papers</button>
+                                                <button type="button" class="btn-header-secondary"
+                                                    style="height: 22px; padding: 0 6px; font-size: 10px;"
+                                                    onclick="document.getElementById('paper-off-reason').value='Official Circular / Notice'">Circular</button>
+                                                <button type="button" class="btn-header-secondary"
+                                                    style="height: 22px; padding: 0 6px; font-size: 10px;"
+                                                    onclick="document.getElementById('paper-off-reason').value='Department Syllabus'">Syllabus</button>
+                                                <button type="button" class="btn-header-secondary"
+                                                    style="height: 22px; padding: 0 6px; font-size: 10px;"
+                                                    onclick="document.getElementById('paper-off-reason').value='Institutional Meeting'">Meeting</button>
+                                            </div>
+                                        </div>
+                                        <input type="text" id="paper-off-reason" class="form-input"
+                                            placeholder="e.g. Exam Papers, Circular (Optional - defaults to 'Official College Use')">
+                                    </div>
+                                    <button type="submit" class="btn-primary"
+                                        style="height: 40px; background: #D97706;">Log Official Free Copy Audit
+                                        ➔</button>
+                                </form>
+                            </div>
+                        </div>
+
+                        <!-- Paper Audit Table Toolbar -->
+                        <div
+                            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 10px; flex-wrap: wrap;">
+                            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                                <h3 style="font-size: 14px; font-weight: 800; margin: 0;">Photocopy Audit Trail</h3>
+                                <select id="paper-audit-sort" class="form-input"
+                                    style="width: 170px; height: 34px; font-size: 12px;"
+                                    onchange="loadPaperAuditData()">
+                                    <option value="newest">🕒 Newest First</option>
+                                    <option value="oldest">⏳ Oldest First</option>
+                                    <option value="copies_desc">📑 Highest Copies</option>
+                                    <option value="staff_asc">👤 Staff (A-Z)</option>
+                                    <option value="dept_asc">🏛️ Dept (A-Z)</option>
+                                </select>
+                                <select id="paper-audit-type" class="form-input"
+                                    style="width: 140px; height: 34px; font-size: 12px;"
+                                    onchange="loadPaperAuditData()">
+                                    <option value="ALL">All Types</option>
+                                    <option value="OFFICIAL">🏛️ Official Free</option>
+                                    <option value="PAID">📄 Paid Personal</option>
+                                </select>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <input type="text" id="paper-audit-search" class="form-input"
+                                    style="width: 180px; height: 34px; font-size: 12px;"
+                                    placeholder="Search staff / dept / reason..." oninput="handlePaperSearchInput()">
+                                <input type="date" id="paper-audit-date" class="form-input"
+                                    style="width: 145px; height: 34px; font-size: 12px;"
+                                    onchange="loadPaperAuditData()">
+                                <button class="btn-header-secondary"
+                                    style="height: 34px; padding: 0 12px; font-size: 12px; white-space: nowrap; background: #059669; color: white; border: none; font-weight: 700;"
+                                    onclick="exportPaperAuditExcel()">📥 Export Excel</button>
+                                <button class="btn-header-secondary"
+                                    style="height: 34px; padding: 0 12px; font-size: 12px; white-space: nowrap; background: #C2410C; color: white; border: none; font-weight: 700;"
+                                    onclick="exportPaperAuditPdf()">📄 Export PDF</button>
+                            </div>
+                        </div>
+
+                        <div class="data-table-wrapper">
+                            <table class="saas-table" id="paper-audit-table">
+                                <thead>
+                                    <tr>
+                                        <th>Type</th>
+                                        <th>Copies</th>
+                                        <th>Staff / Beneficiary</th>
+                                        <th>Dept & Reason</th>
+                                        <th>Amount</th>
+                                        <th>Operator</th>
+                                        <th>Timestamp</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="paper-audit-tbody">
+                                    <!-- entries -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ================= VIEW 4: INVENTORY CATALOG ================= -->
+                <div id="view-inventory" class="view-page">
+                    <div class="saas-card">
+                        <div
+                            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                            <div>
+                                <h2 style="font-size: 17px; font-weight: 800;">Inventory Catalog & Stock Control</h2>
+                                <p style="color: #64748B;">Monitor stock levels, add items manually, or bulk sync with
+                                    Excel spreadsheets.</p>
+                            </div>
+                            <div style="display: flex; gap: 8px;">
+                                <button class="btn-header-secondary" onclick="openAddItemModal()">➕ Add New
+                                    Item</button>
+                                <a href="/api/inventory/template" class="btn-header-secondary" download>📥 Excel
+                                    Template</a>
+                                <label class="btn-header-secondary" style="cursor: pointer;">
+                                    📤 Bulk Import Excel
+                                    <input type="file" id="excel-import-file" accept=".xlsx, .xls"
+                                        style="display: none;" onchange="handleExcelImport(event)">
+                                </label>
+                                <button type="button" class="btn-header-secondary" onclick="exportInventoryExcel()"
+                                    style="background: #059669; color: white; border: none; font-weight: 700;">📥 Export Excel</button>
+                                <button type="button" class="btn-header-secondary" onclick="exportInventoryPdf()"
+                                    style="background: #C2410C; color: white; border: none; font-weight: 700;">📄 Export PDF</button>
+                            </div>
+                        </div>
+
+                        <!-- Filter Bar -->
+                        <div style="display: flex; gap: 12px; margin-bottom: 16px;">
+                            <input type="text" id="inv-search-input" class="search-input" style="max-width: 300px;"
+                                placeholder="Search inventory..." oninput="loadInventoryData()">
+                            <select id="inv-status-filter" class="form-input" style="width: 160px;"
+                                onchange="loadInventoryData()">
+                                <option value="ALL">All Stock Statuses</option>
+                                <option value="IN">In Stock</option>
+                                <option value="LOW">Low Stock</option>
+                                <option value="OUT">Out of Stock</option>
+                            </select>
+                        </div>
+
+                        <!-- Table -->
+                        <div class="data-table-wrapper">
+                            <table class="saas-table" id="inv-table">
+                                <thead>
+                                    <tr>
+                                        <th>Code</th>
+                                        <th>Item Name</th>
+                                        <th>Category</th>
+                                        <th>Selling Price</th>
+                                        <th>Cost Price</th>
+                                        <th>Current Stock</th>
+                                        <th>Min Alert</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="inv-tbody">
+                                    <!-- inventory rows -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ================= VIEW 5: STAFF PROCUREMENT REQUESTS ================= -->
+                <div id="view-requests" class="view-page">
+                    <div class="saas-card">
+                        <h2 style="font-size: 17px; font-weight: 800; margin-bottom: 6px;">Staff Restock & Procurement
+                            Requests</h2>
+                        <p style="color: #64748B; margin-bottom: 16px;">Faculty and staff can request new items or
+                            stationery for store procurement.</p>
+
+                        <!-- Request Submission Form -->
+                        <div
+                            style="background: #F8FAFC; border: 1.5px solid #E2E8F0; border-radius: 12px; padding: 18px; margin-bottom: 20px;">
+                            <h3 style="font-size: 14px; font-weight: 800; margin-bottom: 12px;">Submit Restock Request
+                            </h3>
+                            <form onsubmit="handleRequestSubmit(event)">
+                                <div style="display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 12px;">
+                                    <div class="form-group">
+                                        <label>Item Name *:</label>
+                                        <input type="text" id="req-item-name" class="form-input"
+                                            placeholder="e.g. Permanent Markers Blue" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Category:</label>
+                                        <select id="req-category" class="form-input">
+                                            <option value="Stationery">Stationery</option>
+                                            <option value="Notebooks">Notebooks</option>
+                                            <option value="Paper">Paper</option>
+                                            <option value="Electronics">Electronics</option>
+                                            <option value="Drawing">Drawing</option>
+                                            <option value="General">General</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Quantity *:</label>
+                                        <input type="number" id="req-qty" class="form-input" min="1" value="10"
+                                            required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Urgency:</label>
+                                        <select id="req-urgency" class="form-input">
+                                            <option value="Normal">Normal</option>
+                                            <option value="High">High</option>
+                                            <option value="Critical">Critical</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>Justification / Reason *:</label>
+                                    <input type="text" id="req-reason" class="form-input"
+                                        placeholder="e.g. Needed for physics department practical exam" required>
+                                </div>
+                                <button type="submit" class="btn-primary" style="width: auto; padding: 0 24px;">Submit
+                                    Restock Request ➔</button>
+                            </form>
+                        </div>
+
+                        <!-- Requests Table -->
+                        <h3 style="font-size: 14px; font-weight: 800; margin-bottom: 10px;">Submitted Procurement
+                            Requests</h3>
+                        <div class="data-table-wrapper">
+                            <table class="saas-table" id="req-table">
+                                <thead>
+                                    <tr>
+                                        <th>Item Name</th>
+                                        <th>Category</th>
+                                        <th>Qty</th>
+                                        <th>Urgency</th>
+                                        <th>Requested By</th>
+                                        <th>Reason</th>
+                                        <th>Status</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="req-tbody">
+                                    <!-- request rows -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ================= VIEW 6: FINANCIAL LEDGER ================= -->
+                <div id="view-ledger" class="view-page">
+                    <div class="saas-card">
+                        <div
+                            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                            <div>
+                                <h2 style="font-size: 17px; font-weight: 800;">Financial Ledger & Transaction Reports
+                                </h2>
+                                <p style="color: #64748B;">Audit store revenue, filter by custom date ranges, and export
+                                    official reports to Excel.</p>
+                            </div>
+                            <button class="btn-header-secondary" onclick="exportLedgerExcel()"
+                                style="background: #059669; color: white; border: none; font-weight: 700;">📥 Export Excel</button>
+                            <button class="btn-header-secondary" onclick="exportLedgerPdf()"
+                                style="background: #C2410C; color: white; border: none; font-weight: 700;">📄 Export PDF</button>
+                        </div>
+
+                        <!-- Date Range Filters -->
+                        <div
+                            style="display: flex; align-items: center; gap: 8px; margin-bottom: 16px; background: #F8FAFC; padding: 12px; border-radius: 8px; flex-wrap: wrap;">
+                            <div style="display: flex; gap: 6px; margin-right: 6px;">
+                                <button type="button" class="btn-header-secondary"
+                                    style="height: 34px; font-size: 11px; padding: 0 10px;"
+                                    onclick="setLedgerPreset('today')">Today</button>
+                                <button type="button" class="btn-header-secondary"
+                                    style="height: 34px; font-size: 11px; padding: 0 10px;"
+                                    onclick="setLedgerPreset('yesterday')">Yesterday</button>
+                                <button type="button" class="btn-header-secondary"
+                                    style="height: 34px; font-size: 11px; padding: 0 10px;"
+                                    onclick="setLedgerPreset('week')">Last 7 Days</button>
+                                <button type="button" class="btn-header-secondary"
+                                    style="height: 34px; font-size: 11px; padding: 0 10px;"
+                                    onclick="setLedgerPreset('month')">This Month</button>
+                                <button type="button" class="btn-header-secondary"
+                                    style="height: 34px; font-size: 11px; padding: 0 10px;"
+                                    onclick="setLedgerPreset('all')">All Time</button>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 6px;">
+                                <label style="font-weight: 600; font-size: 12px;">From:</label>
+                                <input type="date" id="ledger-start-date" class="form-input"
+                                    style="width: 140px; height: 34px; font-size: 12px;">
+                                <label style="font-weight: 600; font-size: 12px;">To:</label>
+                                <input type="date" id="ledger-end-date" class="form-input"
+                                    style="width: 140px; height: 34px; font-size: 12px;">
+                                <button type="button" class="btn-primary"
+                                    style="width: auto; height: 34px; padding: 0 16px; font-size: 12px;"
+                                    onclick="loadLedgerData()">Filter ➔</button>
+                            </div>
+                            <div style="margin-left: auto; font-size: 13px; font-weight: 700;">
+                                Total Period Revenue: <span id="ledger-total-rev"
+                                    style="color: #10B981; font-size: 17px; font-weight: 900;">₹0.00</span>
+                            </div>
+                        </div>
+
+                        <!-- Profit & Margin Analytics (Per Day & Custom Range) -->
+                        <div
+                            style="background: #F8FAFC; border: 1.5px solid #E2E8F0; border-radius: 12px; padding: 18px; margin-bottom: 20px;">
+                            <div
+                                style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 8px;">
+                                <div>
+                                    <h3
+                                        style="font-size: 16px; font-weight: 800; color: #0F172A; display: flex; align-items: center; gap: 8px; margin: 0;">
+                                        <span>💹</span> Profit & Operational Margin Analytics
+                                        <span id="profit-badge-margin"
+                                            style="font-size: 11px; background: #DCFCE7; color: #15803D; padding: 2px 10px; border-radius: 999px; font-weight: 800;">Margin:
+                                            0%</span>
+                                    </h3>
+                                    <p style="font-size: 12px; color: #64748B; margin: 2px 0 0 0;">Comprehensive revenue
+                                        minus purchase cost of goods sold (COGS) and photocopy paper ream cost.</p>
+                                </div>
+                                <div style="text-align: right;">
+                                    <span style="font-size: 11px; font-weight: 700; color: #64748B;">Total Net
+                                        Operational Profit:</span>
+                                    <div id="profit-period-net"
+                                        style="font-size: 24px; font-weight: 900; color: #059669;">₹0.00</div>
+                                </div>
+                            </div>
+
+                            <!-- Metric Grid -->
+                            <div
+                                style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 16px;">
+                                <div
+                                    style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 8px; padding: 12px;">
+                                    <div style="font-size: 11px; font-weight: 700; color: #64748B;">Total Sales Revenue
+                                    </div>
+                                    <div id="profit-metric-revenue"
+                                        style="font-size: 18px; font-weight: 900; color: #0F172A;">₹0.00</div>
+                                    <div style="font-size: 11px; color: #64748B;">Store Items & Paid Copies</div>
+                                </div>
+                                <div
+                                    style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 8px; padding: 12px;">
+                                    <div style="font-size: 11px; font-weight: 700; color: #64748B;">Cost of Goods Sold
+                                        (COGS)</div>
+                                    <div id="profit-metric-cogs"
+                                        style="font-size: 18px; font-weight: 900; color: #B91C1C;">₹0.00</div>
+                                    <div style="font-size: 11px; color: #EF4444;">Purchase Costs</div>
+                                </div>
+                                <div
+                                    style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 8px; padding: 12px;">
+                                    <div style="font-size: 11px; font-weight: 700; color: #64748B;">Store Goods Profit
+                                    </div>
+                                    <div id="profit-metric-store-prof"
+                                        style="font-size: 18px; font-weight: 900; color: #059669;">₹0.00</div>
+                                    <div id="profit-metric-store-margin"
+                                        style="font-size: 11px; color: #10B981; font-weight: 700;">Margin: 0%</div>
+                                </div>
+                                <div
+                                    style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 8px; padding: 12px;">
+                                    <div style="font-size: 11px; font-weight: 700; color: #64748B;">Photocopy Profit
+                                    </div>
+                                    <div id="profit-metric-copy-prof"
+                                        style="font-size: 18px; font-weight: 900; color: #0284C7;">₹0.00</div>
+                                    <div id="profit-metric-copy-sub"
+                                        style="font-size: 11px; color: #0369A1; font-weight: 700;">After ₹0.50/sheet
+                                        cost</div>
+                                </div>
+                                <div
+                                    style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 8px; padding: 12px;">
+                                    <div style="font-size: 11px; font-weight: 700; color: #64748B;">College Staff Free
+                                        Subsidy</div>
+                                    <div id="profit-metric-staff-val"
+                                        style="font-size: 18px; font-weight: 900; color: #EA580C;">₹0.00</div>
+                                    <div style="font-size: 11px; color: #4F46E5;">Institutional Liability</div>
+                                </div>
+                            </div>
+
+                            <!-- Daily Profit Breakdown & Top Profitable Products -->
+                            <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 14px;">
+                                <div>
+                                    <div style="font-size: 12px; font-weight: 800; color: #0F172A; margin-bottom: 8px;">
+                                        📅 Daily Profit Breakdown (Per Day Record):</div>
+                                    <div class="data-table-wrapper" style="max-height: 220px; overflow-y: auto;">
+                                        <table class="saas-table" id="profit-daily-table">
+                                            <thead>
+                                                <tr>
+                                                    <th>Date</th>
+                                                    <th>Revenue</th>
+                                                    <th>COGS</th>
+                                                    <th>Photocopy Profit</th>
+                                                    <th>Total Daily Profit</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="profit-daily-tbody">
+                                                <!-- daily breakdown rows -->
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <div style="font-size: 12px; font-weight: 800; color: #0F172A; margin-bottom: 8px;">
+                                        🏆 Top Profitable Products:</div>
+                                    <div class="data-table-wrapper" style="max-height: 220px; overflow-y: auto;">
+                                        <table class="saas-table" id="profit-top-items-table">
+                                            <thead>
+                                                <tr>
+                                                    <th>Item Name</th>
+                                                    <th>Qty</th>
+                                                    <th>Profit</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="profit-top-items-tbody">
+                                                <!-- top items -->
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Transactions Table -->
+                        <div class="data-table-wrapper">
+                            <table class="saas-table" id="ledger-table">
+                                <thead>
+                                    <tr>
+                                        <th>Receipt No</th>
+                                        <th>Date & Time</th>
+                                        <th>Type</th>
+                                        <th>Items Breakdown</th>
+                                        <th>Amount</th>
+                                        <th>Payment</th>
+                                        <th>Staff Operator</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="ledger-tbody">
+                                    <!-- transaction rows -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ================= VIEW: CASH VS UPI RECONCILIATION ================= -->
+                <div id="view-cashupi" class="view-page">
+                    <div class="saas-card" style="margin-bottom: 18px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 10px;">
+                            <div>
+                                <h2 style="font-size: 18px; font-weight: 800; color: #0F172A; margin: 0;">💵 Cash vs 📱 UPI Payment Reconciliation</h2>
+                                <p style="color: #64748B; font-size: 12px; margin: 2px 0 0 0;">Dedicated view to differentiate Cash drawer totals from UPI/QR bank settlements.</p>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                                <div style="font-size: 14px; font-weight: 800; color: #0F172A;">
+                                    Total Paid Collections: <span id="cu-grand-total" style="color: #EA580C; font-size: 20px; font-weight: 900;">₹0.00</span>
+                                </div>
+                                <button type="button" class="btn-header-secondary" onclick="exportCashUpiExcel()"
+                                    style="padding: 6px 12px; font-size: 12px; background: #059669; color: white; border: none; font-weight: 700; cursor: pointer;">📥 Export Excel</button>
+                                <button type="button" class="btn-header-secondary" onclick="exportCashUpiPdf()"
+                                    style="padding: 6px 12px; font-size: 12px; background: #C2410C; color: white; border: none; font-weight: 700; cursor: pointer;">📄 Export PDF</button>
+                            </div>
+                        </div>
+
+                        <!-- Date Range & Presets -->
+                        <div style="display: flex; align-items: center; gap: 8px; background: #F8FAFC; border: 1px solid #E2E8F0; padding: 12px; border-radius: 10px; margin-bottom: 16px; flex-wrap: wrap;">
+                            <div style="display: flex; gap: 4px; flex-wrap: wrap;">
+                                <button type="button" class="category-pill active" id="cu-chip-today" onclick="setCashUpiPreset('today')">Today</button>
+                                <button type="button" class="category-pill" id="cu-chip-7days" onclick="setCashUpiPreset('7days')">Last 7 Days</button>
+                                <button type="button" class="category-pill" id="cu-chip-month" onclick="setCashUpiPreset('month')">This Month</button>
+                                <button type="button" class="category-pill" id="cu-chip-all" onclick="setCashUpiPreset('all')">All Time</button>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 6px; margin-left: auto; flex-wrap: wrap;">
+                                <label style="font-size: 12px; font-weight: 700;">From:</label>
+                                <input type="date" id="cu-start-date" class="form-input" style="width: 140px; height: 34px; font-size: 12px;" onchange="loadCashUpiPage()">
+                                <label style="font-size: 12px; font-weight: 700;">To:</label>
+                                <input type="date" id="cu-end-date" class="form-input" style="width: 140px; height: 34px; font-size: 12px;" onchange="loadCashUpiPage()">
+                                <button type="button" class="btn-header-secondary" onclick="loadCashUpiPage()" style="height: 34px; padding: 0 12px; font-size: 12px;">🔄 Refresh</button>
+                            </div>
+                        </div>
+
+                        <!-- Side-by-Side Cash vs UPI Summary Cards -->
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;">
+                            <div style="background: #F0FDF4; border: 2px solid #86EFAC; border-radius: 12px; padding: 18px;">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                                    <span style="font-size: 13px; font-weight: 900; color: #166534;">💵 CASH DRAWER TOTAL</span>
+                                    <span id="cu-cash-pct-badge" style="background: #16A34A; color: #FFFFFF; padding: 2px 10px; border-radius: 999px; font-size: 11px; font-weight: 800;">0%</span>
+                                </div>
+                                <div id="cu-cash-total" style="font-size: 28px; font-weight: 900; color: #15803D;">₹0.00</div>
+                                <div id="cu-cash-sub" style="font-size: 12px; color: #166534; font-weight: 700; margin-top: 4px;">0 bills • Items: ₹0.00 | Copies: ₹0.00</div>
+                            </div>
+
+                            <div style="background: #FFF7ED; border: 2px solid #FDBA74; border-radius: 12px; padding: 18px;">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                                    <span style="font-size: 13px; font-weight: 900; color: #9A3412;">📱 UPI / QR SETTLEMENT TOTAL</span>
+                                    <span id="cu-upi-pct-badge" style="background: #EA580C; color: #FFFFFF; padding: 2px 10px; border-radius: 999px; font-size: 11px; font-weight: 800;">0%</span>
+                                </div>
+                                <div id="cu-upi-total" style="font-size: 28px; font-weight: 900; color: #C2410C;">₹0.00</div>
+                                <div id="cu-upi-sub" style="font-size: 12px; color: #9A3412; font-weight: 700; margin-top: 4px;">0 bills • Items: ₹0.00 | Copies: ₹0.00</div>
+                            </div>
+                        </div>
+
+                        <!-- Split Visual Bar -->
+                        <div style="margin-bottom: 18px;">
+                            <div style="display: flex; justify-content: space-between; font-size: 11px; font-weight: 800; margin-bottom: 4px;">
+                                <span style="color: #15803D;" id="cu-bar-cash-lbl">💵 Cash: 0%</span>
+                                <span style="color: #C2410C;" id="cu-bar-upi-lbl">📱 UPI: 0%</span>
+                            </div>
+                            <div style="height: 14px; border-radius: 999px; overflow: hidden; background: #E2E8F0; display: flex;">
+                                <div id="cu-bar-cash" style="width: 50%; background: #16A34A; transition: width 0.3s;"></div>
+                                <div id="cu-bar-upi" style="width: 50%; background: #EA580C; transition: width 0.3s;"></div>
+                            </div>
+                        </div>
+
+                        <!-- Side-by-Side Cash & UPI Ledgers -->
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                            <div>
+                                <h3 style="font-size: 14px; font-weight: 800; color: #166534; margin-bottom: 8px;">💵 Cash Bills Only</h3>
+                                <div class="data-table-wrapper" style="max-height: 380px; overflow-y: auto; border: 1.5px solid #BBF7D0;">
+                                    <table class="saas-table">
+                                        <thead><tr><th>Receipt</th><th>Items / Notes</th><th>Amount</th><th>Time</th></tr></thead>
+                                        <tbody id="cu-cash-tbody"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            <div>
+                                <h3 style="font-size: 14px; font-weight: 800; color: #C2410C; margin-bottom: 8px;">📱 UPI / QR Bills Only</h3>
+                                <div class="data-table-wrapper" style="max-height: 380px; overflow-y: auto; border: 1.5px solid #FED7AA;">
+                                    <table class="saas-table">
+                                        <thead><tr><th>Receipt</th><th>Items / Notes</th><th>Amount</th><th>Time</th></tr></thead>
+                                        <tbody id="cu-upi-tbody"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ================= VIEW: DEDICATED STAFF PURCHASE HISTORY ================= -->
+                <div id="view-staffhistory" class="view-page">
+                    <div class="saas-card">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 10px;">
+                            <div>
+                                <h2 style="font-size: 18px; font-weight: 800; color: #0F172A; margin: 0;">🏛️ Detailed Staff Official Purchase &amp; Copy History</h2>
+                                <p style="color: #64748B; font-size: 12px; margin: 2px 0 0 0;">Complete all-time &amp; date-filtered records of items and official photocopies issued free to staff.</p>
+                            </div>
+                            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                                <button type="button" class="btn-header-secondary" onclick="exportStaffHistoryExcel()"
+                                    style="padding: 6px 12px; font-size: 12px; background: #059669; color: white; border: none; font-weight: 700; cursor: pointer;">📥 Export Excel</button>
+                                <button type="button" class="btn-header-secondary" onclick="exportStaffHistoryPdf()"
+                                    style="padding: 6px 12px; font-size: 12px; background: #C2410C; color: white; border: none; font-weight: 700; cursor: pointer;">📄 Export PDF</button>
+                                <button type="button" class="btn-header-secondary" onclick="loadDedicatedStaffHistory()"
+                                    style="padding: 6px 12px; font-size: 12px; font-weight: 700; cursor: pointer;">🔄 Refresh</button>
+                            </div>
+                        </div>
+
+                        <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 12px; margin-bottom: 14px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+                            <input type="text" id="sh-search" class="form-input" style="flex: 1; min-width: 200px;"
+                                placeholder="🔍 Search Staff ID, Name, Phone, Dept, or Item..." oninput="debounceDedicatedStaffHistory()">
+                            <select id="sh-dept" class="form-input" style="width: 155px; height: 36px; font-size: 12px;" onchange="loadDedicatedStaffHistory()">
+                                <option value="">All Departments</option>
+                            </select>
+                            <select id="sh-sort" class="form-input" style="width: 175px; height: 36px; font-size: 12px;" onchange="loadDedicatedStaffHistory()">
+                                <option value="value_desc">Sort: Highest Value</option>
+                                <option value="name_asc">Sort: Name (A-Z)</option>
+                                <option value="id_asc">Sort: Staff ID (A-Z)</option>
+                                <option value="dept_asc">Sort: Department (A-Z)</option>
+                                <option value="copies_desc">Sort: Most Copies</option>
+                                <option value="visits_desc">Sort: Most Visits</option>
+                                <option value="recent_desc">Sort: Latest Activity</option>
+                            </select>
+                            <div style="display: flex; gap: 4px; flex-wrap: wrap;">
+                                <button type="button" class="category-pill active" id="sh-chip-all" onclick="setDedicatedStaffRange('all')">All Time</button>
+                                <button type="button" class="category-pill" id="sh-chip-today" onclick="setDedicatedStaffRange('today')">Today</button>
+                                <button type="button" class="category-pill" id="sh-chip-7days" onclick="setDedicatedStaffRange('7days')">7 Days</button>
+                                <button type="button" class="category-pill" id="sh-chip-month" onclick="setDedicatedStaffRange('month')">This Month</button>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 6px;">
+                                <label style="font-size: 11px; font-weight: 700;">From:</label>
+                                <input type="date" id="sh-start" class="form-input" style="width: 135px; height: 34px; font-size: 11px;" onchange="loadDedicatedStaffHistory()">
+                                <label style="font-size: 11px; font-weight: 700;">To:</label>
+                                <input type="date" id="sh-end" class="form-input" style="width: 135px; height: 34px; font-size: 11px;" onchange="loadDedicatedStaffHistory()">
+                            </div>
+                        </div>
+
+                        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px;">
+                            <div style="background: #FFF7ED; border: 1px solid #FED7AA; border-radius: 8px; padding: 10px 14px;">
+                                <div style="font-size: 11px; font-weight: 700; color: #C2410C;">Staff Beneficiaries</div>
+                                <div id="sh-sum-staff" style="font-size: 20px; font-weight: 900; color: #C2410C;">0 Staff</div>
+                            </div>
+                            <div style="background: #F0FDF4; border: 1px solid #BBF7D0; border-radius: 8px; padding: 10px 14px;">
+                                <div style="font-size: 11px; font-weight: 700; color: #15803D;">Total Items Value</div>
+                                <div id="sh-sum-val" style="font-size: 20px; font-weight: 900; color: #16A34A;">₹0.00</div>
+                            </div>
+                            <div style="background: #FAF5FF; border: 1px solid #E9D5FF; border-radius: 8px; padding: 10px 14px;">
+                                <div style="font-size: 11px; font-weight: 700; color: #7E22CE;">Total Units Issued</div>
+                                <div id="sh-sum-units" style="font-size: 20px; font-weight: 900; color: #9333EA;">0 Units</div>
+                            </div>
+                            <div style="background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 8px; padding: 10px 14px;">
+                                <div style="font-size: 11px; font-weight: 700; color: #B45309;">Total Official Copies</div>
+                                <div id="sh-sum-copies" style="font-size: 20px; font-weight: 900; color: #D97706;">0 Sheets</div>
+                            </div>
+                        </div>
+
+                        <div id="sh-detailed-list" style="display: flex; flex-direction: column; gap: 12px;"></div>
+                    </div>
+                </div>
+
+                <!-- ================= VIEW: STORE AI ASSISTANT ================= -->
+                <div id="view-ai" class="view-page">
+                    <div class="saas-card"
+                        style="display: flex; flex-direction: column; height: calc(100vh - 140px); min-height: 550px;">
+                        <div
+                            style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 14px; border-bottom: 1px solid #E2E8F0; margin-bottom: 14px;">
+                            <div>
+                                <h2
+                                    style="font-size: 18px; font-weight: 800; color: #0F172A; display: flex; align-items: center; gap: 8px;">
+                                    <span>🤖</span> Store AI Assistant
+                                    <span
+                                        style="background: #FFF7ED; color: #EA580C; font-size: 11px; padding: 3px 8px; border-radius: 999px; font-weight: 700;">Live
+                                        Database Engine</span>
+                                </h2>
+                                <p style="color: #64748B; font-size: 12px; margin: 2px 0 0 0;">Ask questions about sales
+                                    revenue, inventory restock alerts, paper loss audit, or departmental consumption.
+                                </p>
+                            </div>
+                            <div style="display: flex; gap: 8px;">
+                                <button type="button" class="btn-header-secondary" onclick="loadAiBriefing()"
+                                    style="font-size: 12px; height: 34px;">⚡ Executive Briefing</button>
+                                <button type="button" class="btn-header-secondary" onclick="clearAiChat()"
+                                    style="font-size: 12px; height: 34px;">🧹 Clear Chat</button>
+                            </div>
+                        </div>
+
+                        <!-- Quick prompt chips -->
+                        <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px;">
+                            <button type="button" class="ai-chip-btn"
+                                onclick="askAiPrompt('Give me a full executive briefing of today')">📋 Daily
+                                Briefing</button>
+                            <button type="button" class="ai-chip-btn"
+                                onclick="askAiPrompt('Audit our paper photocopy usage and check for paper loss or suspicious volume')">📄
+                                Paper Loss Audit</button>
+                            <button type="button" class="ai-chip-btn"
+                                onclick="askAiPrompt('Which items are out of stock or low in stock and need restock?')">⚠️
+                                Stock Restock Alert</button>
+                            <button type="button" class="ai-chip-btn"
+                                onclick="askAiPrompt('Analyze payment modes (Cash vs UPI vs Card) and revenue split')">💳
+                                Payment Analytics</button>
+                        </div>
+
+                        <!-- AI Messages Box -->
+                        <div id="ai-chat-messages"
+                            style="flex: 1; overflow-y: auto; background: #F8FAFC; border: 1.5px solid #E2E8F0; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 12px;">
+                            <!-- messages inserted here -->
+                        </div>
+
+                        <!-- AI Input Bar -->
+                        <form onsubmit="handleAiChatSubmit(event)" style="display: flex; gap: 10px; margin-top: 14px;">
+                            <input type="text" id="ai-chat-input" class="form-input"
+                                placeholder="Ask AI anything (e.g. 'How many free copies did IT department take?', 'What items are low in stock?')..."
+                                style="flex: 1; height: 44px; font-size: 14px;" autocomplete="off" required>
+                            <button type="submit" id="ai-send-btn" class="btn-primary"
+                                style="width: 120px; height: 44px; display: flex; align-items: center; justify-content: center; gap: 6px;">
+                                <span>Send</span> ➔
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- ================= VIEW 7: DEDICATED ADMIN PANEL ================= -->
+                <div id="view-admin" class="view-page">
+                    <div class="saas-card" style="margin-bottom: 16px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+                            <div>
+                                <h2 style="font-size: 18px; font-weight: 800; color: #0F172A; margin: 0;">🛡️ Dedicated Enterprise Admin Panel</h2>
+                                <p style="color: #64748B; font-size: 12px; margin: 4px 0 0 0;">Create Organizations & Institutes (each with its own separate database), assign Staff to Institutes, and configure per-institute pricing.</p>
+                            </div>
+                            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                                <button type="button" class="category-pill active" id="admin-tab-btn-orgs" onclick="switchAdminTab('orgs')">🏢 Organizations & Institutes</button>
+                                <button type="button" class="category-pill" id="admin-tab-btn-staff" onclick="switchAdminTab('staff')">👥 Staff & Assignments</button>
+                                <button type="button" class="category-pill" id="admin-tab-btn-config" onclick="switchAdminTab('config')">⚙️ Institute Settings</button>
+                                <button type="button" class="category-pill" id="admin-tab-btn-bridge" onclick="switchAdminTab('bridge')">📡 Chairman App & QR</button>
+                                <button type="button" class="category-pill" id="admin-tab-btn-backup" onclick="switchAdminTab('backup')">💾 Live 1s DB Backup</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ADMIN SUB-TAB 1: ORGANIZATIONS & INSTITUTES -->
+                    <div id="admin-pane-orgs" class="admin-sub-pane">
+                        <!-- Organizations Card -->
+                        <div class="saas-card" style="margin-bottom: 18px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 8px;">
+                                <div>
+                                    <h3 style="font-size: 15px; font-weight: 800; color: #0F172A; margin: 0;">🏛️ Umbrella Organizations</h3>
+                                    <p style="font-size: 12px; color: #64748B; margin: 2px 0 0 0;">Top-level groups created by Admin. Institutes are created under an Organization.</p>
+                                </div>
+                                <button type="button" class="btn-primary" style="width: auto; height: 36px; padding: 0 16px; font-size: 12px;" onclick="openOrgModal()">+ Create Organization ➔</button>
+                            </div>
+                            <div class="data-table-wrapper">
+                                <table class="saas-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Org Code</th>
+                                            <th>Organization Name</th>
+                                            <th>Description</th>
+                                            <th>Institutes</th>
+                                            <th>Staff</th>
+                                            <th>Status</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="admin-orgs-tbody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Institutes Under Organizations Card -->
+                        <div class="saas-card">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 8px;">
+                                <div>
+                                    <h3 style="font-size: 15px; font-weight: 800; color: #0F172A; margin: 0;">🏫 Institutes & Isolated Databases</h3>
+                                    <p style="font-size: 12px; color: #64748B; margin: 2px 0 0 0;">Every institute has its own separate SQLite database for inventory, POS sales, paper audits, and requests.</p>
+                                </div>
+                                <div style="display: flex; gap: 8px; align-items: center;">
+                                    <select id="admin-inst-org-filter" class="form-input" style="width: 210px; height: 36px; font-size: 12px;" onchange="loadAdminInstitutions()">
+                                        <option value="all">All Organizations</option>
+                                    </select>
+                                    <button type="button" class="btn-primary" style="width: auto; height: 36px; padding: 0 16px; font-size: 12px;" onclick="openAddInstituteModal()">+ Create Institute ➔</button>
+                                </div>
+                            </div>
+
+                            <div class="data-table-wrapper">
+                                <table class="saas-table" id="admin-institutions-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Code</th>
+                                            <th>Institute Name</th>
+                                            <th>Parent Organization</th>
+                                            <th>Separate Database</th>
+                                            <th>Contact & Phone</th>
+                                            <th>Staff</th>
+                                            <th>Status</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="admin-institutions-tbody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ADMIN SUB-TAB 2: STAFF CREATION & INSTITUTE ASSIGNMENT -->
+                    <div id="admin-pane-staff" class="admin-sub-pane" style="display: none;">
+                        <div class="saas-card" style="margin-bottom: 18px;">
+                            <h3 style="font-size: 15px; font-weight: 800; color: #0F172A; margin-bottom: 4px;">➕ Create User & Assign to Institute</h3>
+                            <p style="font-size: 12px; color: #64748B; margin-bottom: 14px;">Staff accounts are strictly bound to their assigned institute's separate database upon login.</p>
+                            <form onsubmit="handleCreateUser(event)">
+                                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px;">
+                                    <div class="form-group">
+                                        <label>Full Name *:</label>
+                                        <input type="text" id="user-new-fullname" class="form-input" placeholder="e.g. Sreeju, Noushad, Jasna" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Login Username *:</label>
+                                        <input type="text" id="user-new-username" class="form-input" placeholder="Unique username" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Login Password *:</label>
+                                        <input type="password" id="user-new-password" class="form-input" placeholder="Min 4 chars" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Phone Number:</label>
+                                        <input type="text" id="user-new-phone" class="form-input" placeholder="+91 9876543210">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Role *:</label>
+                                        <select id="user-new-role" class="form-input" onchange="onNewUserRoleChange()">
+                                            <option value="staff">Staff Operator (Institute DB)</option>
+                                            <option value="chairman">Chairman / Leadership (Crosop Detective)</option>
+                                            <option value="admin">Administrator (All Orgs & Panel)</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group" id="user-new-org-group">
+                                        <label>Organization:</label>
+                                        <select id="user-new-org" class="form-input" onchange="filterInstSelectByOrg('user-new-org', 'user-new-inst')"></select>
+                                    </div>
+                                    <div class="form-group" id="user-new-inst-group">
+                                        <label>Assign to Institute *:</label>
+                                        <select id="user-new-inst" class="form-input"></select>
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn-primary" style="width: auto; padding: 0 24px; height: 40px;">Create & Assign Staff Account ➔</button>
+                            </form>
+                        </div>
+
+                        <div class="saas-card">
+                            <h3 style="font-size: 15px; font-weight: 800; margin-bottom: 10px;">👥 Staff Roster & Institute Assignments</h3>
+                            <div class="data-table-wrapper">
+                                <table class="saas-table" id="admin-users-table">
+                                    <thead>
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>Username</th>
+                                            <th>Full Name</th>
+                                            <th>Role</th>
+                                            <th>Organization</th>
+                                            <th>Assigned Institute (Separate DB)</th>
+                                            <th>Phone</th>
+                                            <th>Status</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="admin-users-tbody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ADMIN SUB-TAB 3: PER-INSTITUTE STORE & PRICING SETTINGS -->
+                    <div id="admin-pane-config" class="admin-sub-pane" style="display: none;">
+                        <div class="saas-card" style="max-width: 720px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 10px;">
+                                <div>
+                                    <h3 style="font-size: 15px; font-weight: 800; margin: 0;">⚙️ Institute Store Parameters & Paper Stock</h3>
+                                    <p style="font-size: 12px; color: #64748B; margin: 2px 0 0 0;">Each institute stores its own pricing, paper stock, and store keeper contact in its separate database.</p>
+                                </div>
+                                <select id="cfg-institute-select" class="form-input" style="width: 260px; height: 36px; font-size: 12px;" onchange="loadInstituteConfigForm(this.value)"></select>
+                            </div>
+                            <form onsubmit="handleConfigSave(event)">
+                                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+                                    <div class="form-group">
+                                        <label>Display College / Store Name:</label>
+                                        <input type="text" id="cfg-college-name" class="form-input" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Cost Per Photocopy (₹):</label>
+                                        <input type="number" step="any" min="0" id="cfg-cost-copy" class="form-input" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Paper Cost Per Sheet (COGS in ₹):</label>
+                                        <input type="number" step="any" min="0" id="cfg-paper-cost-sheet" class="form-input" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Paper Stock Reserve (Sheets):</label>
+                                        <input type="number" id="cfg-paper-stock" class="form-input" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Store Keeper Name:</label>
+                                        <input type="text" id="cfg-name" class="form-input" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Store Keeper Phone (Chairman 1-Tap Call):</label>
+                                        <input type="text" id="cfg-phone" class="form-input" required>
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn-primary" style="width: auto; padding: 0 24px; height: 40px;">Save Institute Configuration ➔</button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- ADMIN SUB-TAB 4: CHAIRMAN APP & MOBILE BRIDGE -->
+                    <div id="admin-pane-bridge" class="admin-sub-pane" style="display: none;">
+                        <div class="saas-card" style="display: flex; gap: 24px; align-items: center; flex-wrap: wrap;">
+                            <div style="flex: 1; min-width: 260px;">
+                                <h3 style="font-size: 16px; font-weight: 800; color: #0F172A; margin-bottom: 6px;">📡 Crosop Detective (Chairman & Leadership App)</h3>
+                                <p style="font-size: 12px; color: #64748B; margin-bottom: 14px;">Chairman and leadership can open this link on any phone/tablet on the same Wi-Fi (or use the Crosop Detective Android APK) to inspect individual institute or consolidated total sales & net profit.</p>
+                                <div id="admin-bridge-url" style="font-size: 14px; font-weight: 800; color: #C2410C; background: #FFF7ED; padding: 10px 14px; border-radius: 8px; margin-bottom: 14px;">Loading URL...</div>
+                                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                                    <a href="/detective" target="_blank" class="btn-primary" style="width: auto; padding: 0 18px; display: inline-flex; align-items: center; text-decoration: none;">🌐 Open Crosop Detective Web ➔</a>
+                                    <a href="/download/crosop-detective.apk" class="btn-header-secondary" style="height: 44px; display: inline-flex; align-items: center; padding: 0 16px; text-decoration: none;">⬇️ Download Android APK</a>
+                                </div>
+                            </div>
+                            <div style="text-align: center;">
+                                <img id="admin-bridge-qr" src="" alt="QR Code" style="width: 200px; height: 200px; border: 1px solid #E2E8F0; border-radius: 10px; padding: 6px; background: #FFFFFF;">
+                                <div style="font-size: 11px; color: #64748B; font-weight: 700; margin-top: 6px;">Scan with Chairman Phone</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ADMIN SUB-TAB 5: LIVE 1-SECOND DATABASE AUTO-BACKUP -->
+                    <div id="admin-pane-backup" class="admin-sub-pane" style="display: none;">
+                        <div class="saas-card" style="max-width: 780px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 10px;">
+                                <div>
+                                    <h3 style="font-size: 16px; font-weight: 800; color: #0F172A; margin: 0;">💾 Real-Time 1-Second Computer Folder Backup</h3>
+                                    <p style="font-size: 12px; color: #64748B; margin: 3px 0 0 0;">Automatically takes atomic SQLite online snapshots of Master &amp; all Institute DBs every 1 second into your chosen computer folder.</p>
+                                </div>
+                                <span id="backup-status-badge" style="font-size: 12px; font-weight: 800; padding: 5px 12px; border-radius: 999px; background: #F1F5F9; color: #475569;">⏸️ INACTIVE</span>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Backup Destination Folder on Computer *:</label>
+                                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                                    <input type="text" id="backup-folder-path" class="form-input" style="flex: 1; min-width: 260px;"
+                                        placeholder="e.g. D:\Crosop_Backups or click Browse Folder...">
+                                    <button type="button" id="btn-browse-backup-folder" class="btn-header-secondary" onclick="browseBackupFolder()"
+                                        style="height: 40px; padding: 0 16px; background: #FFF7ED; color: #C2410C; border: 1px solid #FDBA74; font-weight: 800; cursor: pointer;">📂 Select Folder on PC</button>
+                                </div>
+                                <div style="font-size: 11px; color: #64748B; margin-top: 4px;">Saves <code>crosop_inventory.db</code> + <code>institutes_db/*.db</code> cleanly without database locks.</div>
+                            </div>
+
+                            <div style="display: flex; align-items: center; justify-content: space-between; background: #FAF9F7; border: 1px solid #FED7AA; border-radius: 10px; padding: 12px 14px; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;">
+                                <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; font-weight: 800; color: #9A3412; font-size: 13px; margin: 0;">
+                                    <input type="checkbox" id="backup-enabled-toggle" style="width: 18px; height: 18px; accent-color: #EA580C;">
+                                    <span>Enable Live Auto-Backup Every 1 Second</span>
+                                </label>
+                                <div style="font-size: 12px; font-weight: 700; color: #C2410C;">
+                                    Interval: <span style="background: #FFEDD5; padding: 2px 8px; border-radius: 6px;">1 Second</span>
+                                </div>
+                            </div>
+
+                            <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px;">
+                                <button type="button" class="btn-primary" onclick="saveBackupConfig(true)"
+                                    style="width: auto; padding: 0 22px; height: 40px;">💾 Save &amp; Start 1s Backup ➔</button>
+                                <button type="button" class="btn-header-secondary" onclick="runBackupNow()"
+                                    style="height: 40px; padding: 0 16px; background: #059669; color: white; border: none; font-weight: 700; cursor: pointer;">⚡ Backup Now</button>
+                                <button type="button" class="btn-header-secondary" onclick="saveBackupConfig(false)"
+                                    style="height: 40px; padding: 0 16px; color: #DC2626; border-color: #FECACA; font-weight: 700; cursor: pointer;">⏸️ Pause Auto-Backup</button>
+                            </div>
+
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 12px;">
+                                <div>
+                                    <div style="font-size: 10px; font-weight: 700; color: #64748B;">LAST BACKUP TIME</div>
+                                    <div id="backup-stat-time" style="font-size: 14px; font-weight: 900; color: #0F172A; margin-top: 2px;">—</div>
+                                </div>
+                                <div>
+                                    <div style="font-size: 10px; font-weight: 700; color: #64748B;">DATABASES BACKED UP</div>
+                                    <div id="backup-stat-files" style="font-size: 14px; font-weight: 900; color: #C2410C; margin-top: 2px;">0 files</div>
+                                </div>
+                                <div>
+                                    <div style="font-size: 10px; font-weight: 700; color: #64748B;">TOTAL SIZE &amp; SPEED</div>
+                                    <div id="backup-stat-size" style="font-size: 14px; font-weight: 900; color: #059669; margin-top: 2px;">0 KB</div>
+                                </div>
+                                <div>
+                                    <div style="font-size: 10px; font-weight: 700; color: #64748B;">SYNC CYCLES</div>
+                                    <div id="backup-stat-cycles" style="font-size: 14px; font-weight: 900; color: #EA580C; margin-top: 2px;">0</div>
+                                </div>
+                            </div>
+                            <div id="backup-stat-error" style="display: none; margin-top: 10px; padding: 10px 12px; border-radius: 8px; background: #FEF2F2; border: 1px solid #FCA5A5; color: #B91C1C; font-size: 12px; font-weight: 700;"></div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- ================= MODALS ================= -->
+
+    <!-- Receipt Modal -->
+    <div class="modal-overlay" id="modal-receipt">
+        <div class="modal-content" style="width: 440px;">
+            <div class="modal-header">
+                <h3>Sales Receipt</h3>
+                <button class="modal-close-btn" onclick="closeModal('modal-receipt')">✕</button>
+            </div>
+            <div id="receipt-print-area"
+                style="font-family: 'Courier New', monospace; font-size: 13px; line-height: 1.4; background: #FAFAFA; border: 1px dashed #CBD5E1; padding: 18px; border-radius: 8px; margin-bottom: 16px;">
+                <!-- receipt dynamically built -->
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <button class="btn-primary" onclick="printReceiptArea()">🖨️ Print Receipt</button>
+                <button class="btn-header-secondary" style="flex: 1;"
+                    onclick="closeModal('modal-receipt')">Done</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- QR Code Modal -->
+    <div class="modal-overlay" id="modal-qr">
+        <div class="modal-content" style="width: 380px; text-align: center;">
+            <div class="modal-header">
+                <h3>Mobile Surveillance QR</h3>
+                <button class="modal-close-btn" onclick="closeModal('modal-qr')">✕</button>
+            </div>
+            <p style="font-size: 12px; color: #64748B; margin-bottom: 12px;">Scan with any phone on the same Wi-Fi to
+                open <b>crosop-detective</b>.</p>
+            <img id="qr-modal-img" src="" alt="QR Code"
+                style="width: 220px; height: 220px; margin: 0 auto 12px auto; display: block; border-radius: 8px; border: 1px solid #E2E8F0;">
+            <div id="qr-modal-url"
+                style="font-size: 12px; font-weight: 700; color: #C2410C; background: #FFF7ED; padding: 6px; border-radius: 6px; margin-bottom: 16px;">
+            </div>
+            <button class="btn-primary" onclick="closeModal('modal-qr')">Close</button>
+        </div>
+    </div>
+
+    <!-- Create / Edit Organization Modal -->
+    <div class="modal-overlay" id="modal-organization">
+        <div class="modal-content" style="width: 440px;">
+            <div class="modal-header">
+                <h3 id="org-modal-title">Create Organization</h3>
+                <button class="modal-close-btn" onclick="closeModal('modal-organization')">✕</button>
+            </div>
+            <form onsubmit="handleSaveOrganization(event)">
+                <input type="hidden" id="org-form-id">
+                <div class="form-group">
+                    <label>Organization Code:</label>
+                    <input type="text" id="org-form-code" class="form-input" placeholder="e.g. CHMM-GRP (auto if empty)">
+                </div>
+                <div class="form-group">
+                    <label>Organization Name *:</label>
+                    <input type="text" id="org-form-name" class="form-input" placeholder="e.g. CHMM Group of Institutions" required>
+                </div>
+                <div class="form-group">
+                    <label>Description:</label>
+                    <input type="text" id="org-form-desc" class="form-input" placeholder="Optional group description">
+                </div>
+                <button type="submit" class="btn-primary" style="margin-top: 10px;">Save Organization ➔</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add / Edit Institute Modal -->
+    <div class="modal-overlay" id="modal-institute">
+        <div class="modal-content" style="width: 470px;">
+            <div class="modal-header">
+                <h3 id="inst-modal-title">Create Institute Under Organization</h3>
+                <button class="modal-close-btn" onclick="closeModal('modal-institute')">✕</button>
+            </div>
+            <form onsubmit="handleSaveInstitute(event)">
+                <input type="hidden" id="inst-form-id">
+                <div class="form-group">
+                    <label>Parent Organization *:</label>
+                    <select id="inst-form-org" class="form-input" required></select>
+                </div>
+                <div class="form-group">
+                    <label>Institute Code *:</label>
+                    <input type="text" id="inst-form-code" class="form-input" placeholder="e.g. CHMM-03" required>
+                </div>
+                <div class="form-group">
+                    <label>Institute Name *:</label>
+                    <input type="text" id="inst-form-name" class="form-input"
+                        placeholder="e.g. CHMM Institute of Management" required>
+                </div>
+                <div class="form-group">
+                    <label>Contact Person / Officer In-Charge:</label>
+                    <input type="text" id="inst-form-contact" class="form-input"
+                        placeholder="e.g. Sreeju, Noushad, Jasna">
+                </div>
+                <div class="form-group">
+                    <label>Contact Phone:</label>
+                    <input type="text" id="inst-form-phone" class="form-input" placeholder="e.g. +91 9876543210">
+                </div>
+                <button type="submit" class="btn-primary" style="margin-top: 10px;">Save Institute & Create DB ➔</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Assign / Edit User Modal -->
+    <div class="modal-overlay" id="modal-assign-user">
+        <div class="modal-content" style="width: 460px;">
+            <div class="modal-header">
+                <h3 id="edit-user-modal-title">Assign Staff to Institute</h3>
+                <button class="modal-close-btn" onclick="closeModal('modal-assign-user')">✕</button>
+            </div>
+            <form onsubmit="handleUpdateUser(event)">
+                <input type="hidden" id="edit-user-id">
+                <div class="form-group">
+                    <label>Username:</label>
+                    <input type="text" id="edit-user-username" class="form-input" disabled>
+                </div>
+                <div class="form-group">
+                    <label>Full Name *:</label>
+                    <input type="text" id="edit-user-fullname" class="form-input" required>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <div class="form-group">
+                        <label>Role:</label>
+                        <select id="edit-user-role" class="form-input" onchange="onEditUserRoleChange()">
+                            <option value="staff">Staff Operator</option>
+                            <option value="chairman">Chairman / Leadership</option>
+                            <option value="admin">Administrator</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Phone:</label>
+                        <input type="text" id="edit-user-phone" class="form-input">
+                    </div>
+                </div>
+                <div class="form-group" id="edit-user-org-group">
+                    <label>Organization:</label>
+                    <select id="edit-user-org" class="form-input" onchange="filterInstSelectByOrg('edit-user-org', 'edit-user-inst')"></select>
+                </div>
+                <div class="form-group" id="edit-user-inst-group">
+                    <label>Assigned Institute (Separate Database) *:</label>
+                    <select id="edit-user-inst" class="form-input"></select>
+                </div>
+                <div class="form-group">
+                    <label>Reset Password (leave blank to keep current):</label>
+                    <input type="password" id="edit-user-password" class="form-input" placeholder="Optional new password">
+                </div>
+                <button type="submit" class="btn-primary" style="margin-top: 8px;">Save Staff Assignment ➔</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Item Add/Edit Modal -->
+    <div class="modal-overlay" id="modal-item">
+        <div class="modal-content" style="width: 480px;">
+            <div class="modal-header">
+                <h3 id="modal-item-title">Add Store Item</h3>
+                <button class="modal-close-btn" onclick="closeModal('modal-item')">✕</button>
+            </div>
+            <form onsubmit="handleSaveItem(event)">
+                <input type="hidden" id="item-form-id">
+                <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 10px;">
+                    <div class="form-group">
+                        <label>Product Code (Auto):</label>
+                        <input type="text" id="item-form-code" class="form-input" placeholder="Auto-generated if blank">
+                    </div>
+                    <div class="form-group">
+                        <label>Item Name *:</label>
+                        <input type="text" id="item-form-name" class="form-input" required>
+                    </div>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <div class="form-group">
+                        <label>Category:</label>
+                        <select id="item-form-cat" class="form-input" onchange="refreshAutoItemCode()">
+                            <option value="Stationery">Stationery</option>
+                            <option value="Notebooks">Notebooks</option>
+                            <option value="Paper">Paper</option>
+                            <option value="Electronics">Electronics</option>
+                            <option value="Drawing">Drawing</option>
+                            <option value="Accessories">Accessories</option>
+                            <option value="General">General</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Unit (pcs/sheets/pack):</label>
+                        <input type="text" id="item-form-unit" class="form-input" value="pcs">
+                    </div>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <div class="form-group">
+                        <label>Selling Price (₹) *:</label>
+                        <input type="number" step="any" min="0" id="item-form-price" class="form-input" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Cost Price (₹):</label>
+                        <input type="number" step="any" min="0" id="item-form-cost" class="form-input" value="0">
+                    </div>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <div class="form-group">
+                        <label>Stock Quantity *:</label>
+                        <input type="number" id="item-form-qty" class="form-input" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Low Alert Threshold:</label>
+                        <input type="number" id="item-form-alert" class="form-input" value="10">
+                    </div>
+                </div>
+                <button type="submit" class="btn-primary" style="margin-top: 10px;">Save Product ➔</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- First-Time College Setup Modal (Delivery Ready Onboarding) -->
+    <div class="modal-overlay" id="modal-first-time-setup">
+        <div class="modal-content" style="width: 540px; max-height: 92vh; overflow-y: auto;">
+            <div class="modal-header"
+                style="border-bottom: 2px solid #EA580C; padding-bottom: 12px; margin-bottom: 14px;">
+                <div>
+                    <h3
+                        style="font-size: 18px; font-weight: 800; color: #EA580C; display: flex; align-items: center; gap: 8px; margin: 0;">
+                        <span>🎓</span> College Store Initial Configuration
+                    </h3>
+                    <p style="font-size: 12px; color: #64748B; margin: 4px 0 0 0;">First-time setup: Configure
+                        institution administration and create the store operator account.</p>
+                </div>
+            </div>
+
+            <form onsubmit="handleFirstTimeSetupSubmit(event)">
+                <!-- Section 1: Admin & Institution -->
+                <div
+                    style="font-size: 13px; font-weight: 800; color: #0F172A; margin-bottom: 8px; display: flex; align-items: center; gap: 6px;">
+                    <span>🏛️</span> Step 1: Institution & Admin Security
+                </div>
+
+                <div class="form-group">
+                    <label>Organization Name *:</label>
+                    <input type="text" id="setup-org-name" class="form-input"
+                        placeholder="e.g. CHMM Group of Institutions" autocomplete="off" required>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 10px;">
+                    <div class="form-group">
+                        <label>Institute Code *:</label>
+                        <input type="text" id="setup-college-code" class="form-input"
+                            placeholder="e.g. INST-01" autocomplete="off" required>
+                    </div>
+                    <div class="form-group">
+                        <label>First Institute Name *:</label>
+                        <input type="text" id="setup-college-name" class="form-input"
+                            placeholder="e.g. Central Engineering College" autocomplete="off" required>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <div class="form-group">
+                        <label>📑 Initial Paper Stock (Sheets) *:</label>
+                        <input type="number" id="setup-paper-stock" class="form-input" min="0" step="1" value="5000"
+                            required>
+                    </div>
+                    <div class="form-group">
+                        <label>💵 Cost Per Copy Rate (₹) *:</label>
+                        <input type="number" id="setup-cost-copy" class="form-input" min="0" step="any" value="1.50"
+                            required>
+                    </div>
+                </div>
+
+                <div id="setup-admin-pwd-section"
+                    style="background: #FFF7ED; border: 1.5px solid #FED7AA; border-radius: 8px; padding: 12px; margin-bottom: 16px;">
+                    <div style="font-size: 12px; font-weight: 800; color: #C2410C; margin-bottom: 4px;">🔐 Set New Admin
+                        Password</div>
+                    <p style="font-size: 11px; color: #F97316; margin: 0 0 8px 0;">Replace default password ('Admin*26')
+                        with your private secure password.</p>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                        <div class="form-group" style="margin: 0;">
+                            <label style="font-size: 11px;">New Admin Password *:</label>
+                            <input type="password" id="setup-admin-pwd" class="form-input"
+                                placeholder="Enter new password" minlength="4" required>
+                        </div>
+                        <div class="form-group" style="margin: 0;">
+                            <label style="font-size: 11px;">Confirm Password *:</label>
+                            <input type="password" id="setup-admin-pwd-confirm" class="form-input"
+                                placeholder="Re-type password" minlength="4" required>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 2: Store Staff Details -->
+                <div
+                    style="font-size: 13px; font-weight: 800; color: #0F172A; margin-bottom: 8px; display: flex; align-items: center; gap: 6px;">
+                    <span>👤</span> Step 2: Store Staff / Operator Account
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <div class="form-group">
+                        <label>Staff Full Name *:</label>
+                        <input type="text" id="setup-staff-fullname" class="form-input"
+                            placeholder="e.g. Sreeju, Noushad, Jasna" autocomplete="off" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Staff Contact Phone:</label>
+                        <input type="text" id="setup-staff-phone" class="form-input" placeholder="e.g. +91 9876543210"
+                            autocomplete="off">
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px;">
+                    <div class="form-group">
+                        <label>Staff Login Username *:</label>
+                        <input type="text" id="setup-staff-username" class="form-input" placeholder="e.g. staff"
+                            autocomplete="off" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Staff Login Password *:</label>
+                        <input type="password" id="setup-staff-password" class="form-input"
+                            placeholder="Enter staff password" minlength="4" required>
+                    </div>
+                </div>
+
+                <div style="display: flex; flex-direction: column; gap: 8px;">
+                    <button type="submit" class="btn-primary"
+                        style="width: 100%; height: 44px; font-size: 14px; font-weight: 700;">
+                        Complete Setup & View Configuration 🚀
+                    </button>
+                    <button type="button" class="btn-header-secondary"
+                        style="width: 100%; height: 38px; font-size: 12px; font-weight: 700;"
+                        onclick="skipFirstTimeModalToAdmin()">
+                        Configure Organizations, Institutes & Staff Manually ➔
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Mandatory Password Change Modal -->
+    <div class="modal-overlay" id="modal-password">
+        <div class="modal-content" style="width: 400px;">
+            <div class="modal-header">
+                <h3>Mandatory Password Update</h3>
+            </div>
+            <p style="font-size: 12px; color: #B91C1C; font-weight: 700; margin-bottom: 14px;">
+                For college store security, you must change default password ('Admin*26') before accessing the system.
+            </p>
+            <form onsubmit="handleMandatoryPasswordChange(event)">
+                <div class="form-group">
+                    <label>New Secure Password *:</label>
+                    <input type="password" id="pwd-new-val" class="form-input" required minlength="4">
+                </div>
+                <div class="form-group">
+                    <label>Confirm New Password *:</label>
+                    <input type="password" id="pwd-confirm-val" class="form-input" required minlength="4">
+                </div>
+                <button type="submit" class="btn-primary">Done ➔</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Forgot Username / Password Recovery Modal -->
+    <div class="modal-overlay" id="modal-forgot-credentials">
+        <div class="modal-content" style="width: 460px; max-height: 90vh; overflow-y: auto;">
+            <div class="modal-header" style="border-bottom: 2px solid #EA580C; padding-bottom: 10px; margin-bottom: 14px;">
+                <div>
+                    <h3 style="margin: 0; color: #9A3412;">🔑 Recover Username or Password</h3>
+                    <p style="font-size: 11px; color: #64748B; margin: 3px 0 0 0;">Verify using the Host Recovery Key from the Crosop Server Hub.</p>
+                </div>
+                <button type="button" class="btn-header-secondary" onclick="closeModal('modal-forgot-credentials')"
+                    style="padding: 4px 10px; font-size: 12px;">✕ Close</button>
+            </div>
+
+            <div style="background: #FFF7ED; border: 1px solid #FED7AA; border-radius: 8px; padding: 10px 12px; margin-bottom: 14px; font-size: 12px; color: #7C2D12;">
+                <b>Staff Users:</b> Ask your Store Administrator to check your username or reset your password in <b>Administration ➔ Staff &amp; Assignments</b>.<br>
+                <b>Host PC Recovery:</b> Click <b>"🔑 Forgot Login / Host Recovery Key"</b> in the <i>Crosop Inventory Server Hub</i> window (or tray icon) to view the 6-digit Recovery Key.
+            </div>
+
+            <div class="form-group">
+                <label>Host Recovery Key (6 Digits) *:</label>
+                <div style="display: flex; gap: 8px;">
+                    <input type="text" id="forgot-recovery-code" class="form-input" placeholder="e.g. 482910" autocomplete="off">
+                    <button type="button" class="btn-primary" style="width: auto; padding: 0 16px; white-space: nowrap;"
+                        onclick="lookupRecoverAccounts()">🔍 Verify Key</button>
+                </div>
+            </div>
+
+            <div id="forgot-reset-section" style="display: none; border-top: 1px solid #E2E8F0; padding-top: 14px; margin-top: 10px;">
+                <div style="font-size: 12px; font-weight: 800; color: #0F172A; margin-bottom: 6px;">Registered Accounts (click one to select):</div>
+                <div id="forgot-accounts-list" style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px;"></div>
+
+                <form onsubmit="handleRecoverPasswordSubmit(event)">
+                    <div class="form-group">
+                        <label>Username to Reset *:</label>
+                        <input type="text" id="forgot-username" class="form-input" placeholder="Select account above or type username" required>
+                    </div>
+                    <div class="form-group">
+                        <label>New Password *:</label>
+                        <input type="password" id="forgot-new-pwd" class="form-input" placeholder="Min 4 characters" minlength="4" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Confirm New Password *:</label>
+                        <input type="password" id="forgot-confirm-pwd" class="form-input" placeholder="Re-enter new password" minlength="4" required>
+                    </div>
+                    <button type="submit" class="btn-primary">Reset Password &amp; Fill Username ➔</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Staff Item Breakdown & Usage History Modal -->
+    <div class="modal-overlay" id="modal-staff-details">
+        <div class="modal-content" style="width: 640px; max-height: 88vh; overflow-y: auto;">
+            <div class="modal-header"
+                style="border-bottom: 2px solid #EA580C; padding-bottom: 10px; margin-bottom: 12px;">
+                <div>
+                    <h3 id="staff-modal-name"
+                        style="font-size: 17px; font-weight: 800; color: #9A3412; display: flex; align-items: center; gap: 8px;">
+                        <span>👤</span> Staff Member History
+                    </h3>
+                    <p id="staff-modal-sub" style="font-size: 11px; color: #64748B; margin: 3px 0 0 0;">ID: STF-000 •
+                        Department: Computer Science</p>
+                </div>
+                <button type="button" class="btn-header-secondary" onclick="closeModal('modal-staff-details')"
+                    style="padding: 4px 10px; font-size: 12px;">✕ Close</button>
+            </div>
+
+            <!-- Total stats row -->
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px;">
+                <div style="background: #F0FDF4; border: 1px solid #BBF7D0; border-radius: 8px; padding: 10px;">
+                    <div style="font-size: 10px; font-weight: 700; color: #15803D;">Total Supplies Value</div>
+                    <div id="staff-modal-val" style="font-size: 18px; font-weight: 900; color: #16A34A;">₹0.00</div>
+                </div>
+                <div style="background: #FFF7ED; border: 1px solid #FED7AA; border-radius: 8px; padding: 10px;">
+                    <div style="font-size: 10px; font-weight: 700; color: #C2410C;">Items Issued Qty</div>
+                    <div id="staff-modal-items-qty" style="font-size: 18px; font-weight: 900; color: #4F46E5;">0 Units
+                    </div>
+                </div>
+                <div style="background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 8px; padding: 10px;">
+                    <div style="font-size: 10px; font-weight: 700; color: #B45309;">Photocopy Sheets</div>
+                    <div id="staff-modal-copies" style="font-size: 18px; font-weight: 900; color: #D97706;">0 Sheets
+                    </div>
+                </div>
+            </div>
+
+            <!-- Items Breakdown Table -->
+            <div style="font-size: 12px; font-weight: 800; color: #0F172A; margin-bottom: 6px;">📦 Supplies & Items
+                Breakdown:</div>
+            <div class="data-table-wrapper" style="max-height: 180px; overflow-y: auto; margin-bottom: 16px;">
+                <table class="saas-table">
+                    <thead>
+                        <tr>
+                            <th>Item Name</th>
+                            <th>Total Qty</th>
+                            <th>Unit Rate</th>
+                            <th>Total Catalog Value</th>
+                        </tr>
+                    </thead>
+                    <tbody id="staff-modal-breakdown-tbody">
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Activity Trail -->
+            <div style="font-size: 12px; font-weight: 800; color: #0F172A; margin-bottom: 6px;">🕒 Individual
+                Requisition Trail:</div>
+            <div class="data-table-wrapper" style="max-height: 200px; overflow-y: auto;">
+                <table class="saas-table">
+                    <thead>
+                        <tr>
+                            <th>Date & Time</th>
+                            <th>Receipt</th>
+                            <th>Type</th>
+                            <th>Items / Copies</th>
+                            <th>Purpose / Reason</th>
+                            <th>Operator</th>
+                        </tr>
+                    </thead>
+                    <tbody id="staff-modal-activity-tbody">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Easy 1-Click Reports Hub Modal (Excel & PDF) -->
+    <div class="modal-overlay" id="modal-reports-hub">
+        <div class="modal-content" style="width: 660px; max-height: 90vh; overflow-y: auto;">
+            <div class="modal-header" style="border-bottom: 2px solid #EA580C; padding-bottom: 10px; margin-bottom: 14px;">
+                <div>
+                    <h3 style="font-size: 18px; font-weight: 900; color: #9A3412; margin: 0;">📥 Reports &amp; Export Hub</h3>
+                    <p style="font-size: 12px; color: #64748B; margin: 3px 0 0 0;">1-Click clean Excel (.xlsx) and Corporate PDF downloads for any date range.</p>
+                </div>
+                <button type="button" class="btn-header-secondary" onclick="closeModal('modal-reports-hub')"
+                    style="padding: 4px 10px; font-size: 12px;">✕ Close</button>
+            </div>
+
+            <div style="background: #FFF7ED; border: 1px solid #FDBA74; border-radius: 10px; padding: 12px; margin-bottom: 14px;">
+                <div style="display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px;">
+                    <button type="button" class="category-pill active" id="hub-chip-today" onclick="setReportsHubPreset('today')">Today</button>
+                    <button type="button" class="category-pill" id="hub-chip-7days" onclick="setReportsHubPreset('7days')">Last 7 Days</button>
+                    <button type="button" class="category-pill" id="hub-chip-month" onclick="setReportsHubPreset('month')">This Month</button>
+                    <button type="button" class="category-pill" id="hub-chip-all" onclick="setReportsHubPreset('all')">All Time</button>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <div class="form-group" style="margin: 0;">
+                        <label style="font-size: 11px;">From Date:</label>
+                        <input type="date" id="hub-start-date" class="form-input">
+                    </div>
+                    <div class="form-group" style="margin: 0;">
+                        <label style="font-size: 11px;">To Date (also used for Daily Paper Audit):</label>
+                        <input type="date" id="hub-end-date" class="form-input">
+                    </div>
+                </div>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 10px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px; border: 1px solid #E2E8F0; border-radius: 10px; background: #FFFFFF; gap: 10px; flex-wrap: wrap;">
+                    <div>
+                        <div style="font-weight: 800; color: #0F172A; font-size: 13.5px;">🧾 Sales &amp; Financial Ledger</div>
+                        <div style="font-size: 11.5px; color: #64748B;">All bills, items sold, GST/amounts &amp; payment modes</div>
+                    </div>
+                    <div style="display: flex; gap: 6px;">
+                        <button type="button" class="btn-header-secondary" onclick="downloadHubReport('sales', 'excel')" style="background: #059669; color: white; border: none; font-weight: 700;">📥 Excel</button>
+                        <button type="button" class="btn-header-secondary" onclick="downloadHubReport('sales', 'pdf')" style="background: #C2410C; color: white; border: none; font-weight: 700;">📄 PDF</button>
+                    </div>
+                </div>
+
+                <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px; border: 1px solid #E2E8F0; border-radius: 10px; background: #FFFFFF; gap: 10px; flex-wrap: wrap;">
+                    <div>
+                        <div style="font-weight: 800; color: #0F172A; font-size: 13.5px;">💵 Cash vs 📱 UPI Reconciliation</div>
+                        <div style="font-size: 11.5px; color: #64748B;">Split Cash drawer totals vs UPI bank receipts (multi-sheet Excel &amp; PDF)</div>
+                    </div>
+                    <div style="display: flex; gap: 6px;">
+                        <button type="button" class="btn-header-secondary" onclick="downloadHubReport('cashupi', 'excel')" style="background: #059669; color: white; border: none; font-weight: 700;">📥 Excel</button>
+                        <button type="button" class="btn-header-secondary" onclick="downloadHubReport('cashupi', 'pdf')" style="background: #C2410C; color: white; border: none; font-weight: 700;">📄 PDF</button>
+                    </div>
+                </div>
+
+                <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px; border: 1px solid #E2E8F0; border-radius: 10px; background: #FFFFFF; gap: 10px; flex-wrap: wrap;">
+                    <div>
+                        <div style="font-weight: 800; color: #0F172A; font-size: 13.5px;">🏛️ Staff Official Free Purchases &amp; Copies</div>
+                        <div style="font-size: 11.5px; color: #64748B;">Per-staff Staff ID, phone, department, free items &amp; photocopy history</div>
+                    </div>
+                    <div style="display: flex; gap: 6px;">
+                        <button type="button" class="btn-header-secondary" onclick="downloadHubReport('staff', 'excel')" style="background: #059669; color: white; border: none; font-weight: 700;">📥 Excel</button>
+                        <button type="button" class="btn-header-secondary" onclick="downloadHubReport('staff', 'pdf')" style="background: #C2410C; color: white; border: none; font-weight: 700;">📄 PDF</button>
+                    </div>
+                </div>
+
+                <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px; border: 1px solid #E2E8F0; border-radius: 10px; background: #FFFFFF; gap: 10px; flex-wrap: wrap;">
+                    <div>
+                        <div style="font-weight: 800; color: #0F172A; font-size: 13.5px;">🖨️ Photocopy &amp; Anti-Paper Loss Audit</div>
+                        <div style="font-size: 11.5px; color: #64748B;">Paid copies vs official free sheets, reasons &amp; operator audit</div>
+                    </div>
+                    <div style="display: flex; gap: 6px;">
+                        <button type="button" class="btn-header-secondary" onclick="downloadHubReport('paper', 'excel')" style="background: #059669; color: white; border: none; font-weight: 700;">📥 Excel</button>
+                        <button type="button" class="btn-header-secondary" onclick="downloadHubReport('paper', 'pdf')" style="background: #C2410C; color: white; border: none; font-weight: 700;">📄 PDF</button>
+                    </div>
+                </div>
+
+                <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px; border: 1px solid #E2E8F0; border-radius: 10px; background: #FFFFFF; gap: 10px; flex-wrap: wrap;">
+                    <div>
+                        <div style="font-weight: 800; color: #0F172A; font-size: 13.5px;">📦 Complete Inventory Stock Catalog</div>
+                        <div style="font-size: 11.5px; color: #64748B;">Item codes, stock quantities, alerts, unit prices &amp; stock valuation</div>
+                    </div>
+                    <div style="display: flex; gap: 6px;">
+                        <button type="button" class="btn-header-secondary" onclick="downloadHubReport('inventory', 'excel')" style="background: #059669; color: white; border: none; font-weight: 700;">📥 Excel</button>
+                        <button type="button" class="btn-header-secondary" onclick="downloadHubReport('inventory', 'pdf')" style="background: #C2410C; color: white; border: none; font-weight: 700;">📄 PDF</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Frontend Engine Script -->
+    <script src="/store/app.js"></script>
+</body>
+
+</html>
