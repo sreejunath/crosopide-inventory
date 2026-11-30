@@ -4,6 +4,7 @@ Runs the Flask application and serves both the Store Counter App and Detective M
 """
 import os
 import sys
+import socket
 
 CURRENT_DIR = os.path.dirname(os.path.abspath(__file__))
 PARENT_DIR = os.path.dirname(CURRENT_DIR)
@@ -17,9 +18,22 @@ from src.time_sync import time_server
 from src.server import app, get_lan_ip
 from src.backup_manager import backup_manager
 
+
+def _is_port_in_use(port: int) -> bool:
+    try:
+        with socket.create_connection(("127.0.0.1", port), timeout=0.4):
+            return True
+    except OSError:
+        return False
+
+
 def main():
     init_db()
     time_server.sync()
+    port = int(get_config("server_port", "5050"))
+    if _is_port_in_use(port):
+        print(f"Crosop Inventory Server is already running on port {port}. Skipping duplicate bind.")
+        return
     backup_manager.start()
     port = int(get_config("server_port", "5050"))
     lan_ip = get_lan_ip()
